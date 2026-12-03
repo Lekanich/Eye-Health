@@ -5,9 +5,20 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
 
-status="$(git status --porcelain)"
+branch="$(git branch --show-current)"
+if [[ "$branch" != "main" ]]; then
+	printf "Error: Release from 'main', not from '%s'.\n" "$branch" >&2
+	exit 1
+fi
+
+status="$(git status --porcelain --untracked-files=no)"
 if [[ -n "$status" ]]; then
 	printf 'Error: Commit or stash all other changes before release:\n%s\n' "$status" >&2
+	exit 1
+fi
+
+if ! git fetch --quiet origin "$branch"; then
+	printf "Error: Could not fetch 'origin/%s'.\n" "$branch" >&2
 	exit 1
 fi
 
@@ -42,9 +53,15 @@ fi
 
 git add -- CHANGELOG.md
 git commit -m "release: $version"
-
-./gradlew publishPlugin
 git tag --annotate --message "Release $tag" "$tag"
-git push origin "refs/tags/$tag"
+
+# Push the release commit and the tag together. The tag then points to a commit on origin.
+git push --atomic origin HEAD "refs/tags/$tag"
+
+if ! ./gradlew publishPlugin; then
+	printf "Error: publishPlugin failed. Commit and tag '%s' are already on origin.\n" "$tag" >&2
+	printf "Fix the cause and run './gradlew publishPlugin' again. Do not run this script again.\n" >&2
+	exit 1
+fi
 
 printf "Published and tagged release '%s'.\n" "$tag"
