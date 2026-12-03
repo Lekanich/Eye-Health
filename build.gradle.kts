@@ -216,10 +216,6 @@ tasks {
 //        systemProperty 'idea.auto.reload.plugins', false
 		systemProperty("eye.debug.run", true)
 	}
-
-	publishPlugin {
-		dependsOn(patchChangelog)
-	}
 }
 
 intellijPlatformTesting {
