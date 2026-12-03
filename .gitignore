@@ -32,3 +32,6 @@ build
 
 #mac
 .DS_Store
+
+# ponytail audit report
+ponytail.md
