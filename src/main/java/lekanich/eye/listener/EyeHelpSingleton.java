@@ -63,7 +63,10 @@ public class EyeHelpSingleton implements EyeHelpListener {
 		}
 
 		final long idleInMS = TimeUnit.SECONDS.toMillis(PluginSettings.getInstance().getState().getIdleTime());
-		IDLE_LISTENER.checkIdleAndDisableIfNeed(idleInMS);
+		if (IDLE_LISTENER.checkIdle(idleInMS)) {
+			// the next break starts when the user is back
+			return;
+		}
 
 		EyeHelpDialog.showForProject();
 	}

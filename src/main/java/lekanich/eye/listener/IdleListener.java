@@ -2,43 +2,40 @@ package lekanich.eye.listener;
 
 import java.awt.AWTEvent;
 import java.awt.event.AWTEventListener;
-import com.intellij.openapi.application.ApplicationManager;
 import lekanich.eye.settings.PluginSettings;
+import lekanich.eye.ui.EyeHelpDialog;
 
 
 /**
+ * Tracks user activity. The idle state lives in memory only.
+ * The persisted "disable for today" flag belongs to the manual button.
+ *
  * @author Lekanich
  */
 public class IdleListener implements AWTEventListener {
-	private long lastEventTime = 0;
-	private boolean isIdleDisabled = true;
+	private volatile long lastEventTime = System.currentTimeMillis();
+	private volatile boolean idle = false;
 
 	@Override
 	public void eventDispatched(final AWTEvent event) {
 		// we will track all UI events and will save the date
 		lastEventTime = System.currentTimeMillis();
-		if (isIdleDisabled) {
-			isIdleDisabled = false;
+		if (idle) {
+			idle = false;
 
-			ApplicationManager.getApplication().getMessageBus()
-					.syncPublisher(EyeHelpStatusListener.EYE_HELP_STATUS_TOPIC)
-					.statusChanged(EyeHelpStatusListener.Status.ACTIVE);
+			// the user is back: the break was skipped, so start the countdown again
+			EyeHelpDialog.publishNextRestEvent();
 		}
 	}
 
 	/**
 	 * @param idleTimeMs time after which plugin decide that it was idle time (in ms)
+	 * @return true if the user is idle, so the break must be skipped
 	 */
-	public void checkIdleAndDisableIfNeed(final long idleTimeMs) {
-		final long dTimeInMs = System.currentTimeMillis() - lastEventTime;
-		final boolean isIdle = dTimeInMs > idleTimeMs;
-		if (isIdle && !PluginSettings.isDisabled()) {
-			isIdleDisabled = true;
-
-			// notify about temporary disabling
-			ApplicationManager.getApplication().getMessageBus()
-					.syncPublisher(EyeHelpStatusListener.EYE_HELP_STATUS_TOPIC)
-					.statusChanged(EyeHelpStatusListener.Status.TEMPORARY_DISABLED);
+	public boolean checkIdle(final long idleTimeMs) {
+		if (!idle && !PluginSettings.isDisabled()) {
+			idle = System.currentTimeMillis() - lastEventTime > idleTimeMs;
 		}
+		return idle;
 	}
 }

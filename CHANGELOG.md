@@ -19,6 +19,7 @@
 - Stop the break countdown when the break dialog closes.
 - Disconnect the status bar widget from the message bus when the widget is disposed.
 - Start the break timer after settings are saved. The timer uses the new durations.
+- Keep the idle state in memory. The idle check does not change "disable for today" any more, so that choice stays after an IDE restart.
 
 ### Security
 
