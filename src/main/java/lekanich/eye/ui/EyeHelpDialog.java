@@ -1,8 +1,5 @@
 package lekanich.eye.ui;
 
-import javax.swing.Action;
-import javax.swing.JComponent;
-import javax.swing.JFrame;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.project.ProjectManager;
@@ -10,9 +7,6 @@ import com.intellij.openapi.ui.DialogWrapper;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.wm.WindowManager;
 import com.intellij.openapi.wm.ex.WindowManagerEx;
-import java.awt.Window;
-import java.util.Optional;
-import java.util.stream.Stream;
 import lekanich.eye.EyeBundle;
 import lekanich.eye.listener.EyeHelpEvents;
 import lekanich.eye.listener.EyeHelpSingleton;
@@ -20,9 +14,15 @@ import lekanich.eye.listener.EyeHelpStatusEvents;
 import lekanich.eye.logic.ExerciseTuple;
 import lekanich.eye.settings.EffectiveSettings;
 import lekanich.eye.settings.PluginSettings;
+import lekanich.eye.settings.PluginSettings.TemporaryDisableEyeHelpSetting;
 import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 
 /**
@@ -128,9 +128,9 @@ public class EyeHelpDialog extends DialogWrapper {
 
         // only show() books the next break, so book it here when nothing is shown
         if (PluginSettings.isDisabled()) {
-            if (PluginSettings.TemporaryDisableEyeHelpSetting.isTemporaryDisabled()) {
+            if (TemporaryDisableEyeHelpSetting.isTemporaryDisabled()) {
                 // off for today: book once, after the midnight
-                PluginSettings.TemporaryDisableEyeHelpSetting.bookAfterMidnight();
+                TemporaryDisableEyeHelpSetting.bookAfterMidnight();
             }
             // when the plugin is off in the settings, turning it on books the break
             return;

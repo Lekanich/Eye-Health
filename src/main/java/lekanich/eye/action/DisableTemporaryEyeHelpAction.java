@@ -3,9 +3,9 @@ package lekanich.eye.action;
 import com.intellij.openapi.actionSystem.ActionUpdateThread;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
-import org.jetbrains.annotations.NotNull;
 import lekanich.eye.listener.EyeHelpStatusEvents;
-import lekanich.eye.settings.PluginSettings;
+import lekanich.eye.settings.PluginSettings.TemporaryDisableEyeHelpSetting;
+import org.jetbrains.annotations.NotNull;
 
 
 /**
@@ -27,6 +27,6 @@ public class DisableTemporaryEyeHelpAction extends AnAction {
 	@Override
 	public void update(@NotNull final AnActionEvent e) {
 		super.update(e);
-		e.getPresentation().setEnabled(!PluginSettings.TemporaryDisableEyeHelpSetting.isTemporaryDisabled());
+		e.getPresentation().setEnabled(!TemporaryDisableEyeHelpSetting.isTemporaryDisabled());
 	}
 }

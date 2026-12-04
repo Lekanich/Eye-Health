@@ -2,21 +2,22 @@ package lekanich.eye.listener;
 
 import com.intellij.openapi.util.Disposer;
 import com.intellij.util.concurrency.EdtExecutorService;
-import java.awt.AWTEvent;
-import java.awt.Toolkit;
-import java.util.Collections;
-import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicReference;
 import lekanich.eye.exercise.ExerciseKeeper;
 import lekanich.eye.settings.EffectiveSettings;
 import lekanich.eye.settings.PluginSettings;
+import lekanich.eye.settings.PluginSettings.TemporaryDisableEyeHelpSetting;
 import lekanich.eye.ui.EyeHelpDialog;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNull;
+
+import java.awt.*;
+import java.util.Collections;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 
 /**
@@ -60,9 +61,9 @@ public class EyeHelpSingleton implements EyeHelpEvents.Listener {
 
 	private static void onStatus(final EyeHelpStatusEvents.Status status) {
 		if (status == EyeHelpStatusEvents.Status.ACTIVE) {
-			PluginSettings.TemporaryDisableEyeHelpSetting.reactivate();
+			TemporaryDisableEyeHelpSetting.reactivate();
 		} else if (status == EyeHelpStatusEvents.Status.TEMPORARY_DISABLED) {
-			PluginSettings.TemporaryDisableEyeHelpSetting.deactivateEyeHelp();
+			TemporaryDisableEyeHelpSetting.deactivateEyeHelp();
 		}
 	}
 

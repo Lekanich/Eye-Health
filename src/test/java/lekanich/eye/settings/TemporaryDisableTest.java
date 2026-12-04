@@ -1,5 +1,6 @@
 package lekanich.eye.settings;
 
+import lekanich.eye.settings.PluginSettings.TemporaryDisableEyeHelpSetting;
 import org.junit.Test;
 
 import java.time.LocalDateTime;
@@ -15,16 +16,16 @@ public class TemporaryDisableTest {
 	public void midnightIsOneMinuteAwayAtTwentyThreeFiftyNine() {
 		final LocalDateTime now = LocalDateTime.of(2026, 3, 10, 23, 59);
 
-		final long until = PluginSettings.TemporaryDisableEyeHelpSetting.midnightAfter(now);
+		final long until = TemporaryDisableEyeHelpSetting.midnightAfter(now);
 
 		assertEquals(60, until - now.toEpochSecond(ZoneOffset.UTC));
-		assertTrue(PluginSettings.TemporaryDisableEyeHelpSetting.isDisabledAt(until, now));
+		assertTrue(TemporaryDisableEyeHelpSetting.isDisabledAt(until, now));
 	}
 
 	@Test
 	public void breaksAreBackAfterMidnight() {
-		final long until = PluginSettings.TemporaryDisableEyeHelpSetting.midnightAfter(LocalDateTime.of(2026, 3, 10, 23, 59));
+		final long until = TemporaryDisableEyeHelpSetting.midnightAfter(LocalDateTime.of(2026, 3, 10, 23, 59));
 
-		assertFalse(PluginSettings.TemporaryDisableEyeHelpSetting.isDisabledAt(until, LocalDateTime.of(2026, 3, 11, 0, 1)));
+		assertFalse(TemporaryDisableEyeHelpSetting.isDisabledAt(until, LocalDateTime.of(2026, 3, 11, 0, 1)));
 	}
 }

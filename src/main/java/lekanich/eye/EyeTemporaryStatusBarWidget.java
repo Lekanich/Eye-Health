@@ -13,6 +13,7 @@ import lekanich.eye.listener.EyeHelpSingleton;
 import lekanich.eye.listener.EyeHelpStatusEvents;
 import lekanich.eye.listener.EyeHelpStatusEvents.Status;
 import lekanich.eye.settings.PluginSettings;
+import lekanich.eye.settings.PluginSettings.TemporaryDisableEyeHelpSetting;
 import org.jetbrains.annotations.Nls;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -78,7 +79,7 @@ public class EyeTemporaryStatusBarWidget
 		return mouseEvent -> {
 			try {
 				// notify about temporary disabling
-				if (PluginSettings.TemporaryDisableEyeHelpSetting.isTemporaryDisabled()) {
+				if (TemporaryDisableEyeHelpSetting.isTemporaryDisabled()) {
 					EyeHelpStatusEvents.publishActive();
 				} else {
 					EyeHelpStatusEvents.publishTemporaryDisabled();
@@ -91,14 +92,14 @@ public class EyeTemporaryStatusBarWidget
 
 	@Override
 	public @Nullable @Nls(capitalization = Nls.Capitalization.Sentence) String getTooltipText() {
-		return PluginSettings.TemporaryDisableEyeHelpSetting.isTemporaryDisabled()
+		return TemporaryDisableEyeHelpSetting.isTemporaryDisabled()
 				? EyeBundle.message("eye.widget.temporary.enable")
 				: EyeBundle.message("eye.widget.temporary.disable");
 	}
 
 	@Override
 	public @NotNull Icon getIcon() {
-		return PluginSettings.TemporaryDisableEyeHelpSetting.isTemporaryDisabled() || EyeHelpSingleton.isIdle()
+		return TemporaryDisableEyeHelpSetting.isTemporaryDisabled() || EyeHelpSingleton.isIdle()
 				? EyeHelpIcons.EYE_OFF
 				: Optional.ofNullable(PluginSettings.getInstance())
 				.map(PluginSettings::getState)
