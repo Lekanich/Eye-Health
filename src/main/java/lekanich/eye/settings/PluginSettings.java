@@ -1,12 +1,5 @@
 package lekanich.eye.settings;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
 import com.intellij.ide.util.PropertiesComponent;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.application.ApplicationManager;
@@ -21,6 +14,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
+
+import java.time.*;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 
 /**
@@ -130,6 +127,10 @@ public class PluginSettings implements PersistentStateComponent<PluginSettings.P
 
 		public long getDurationBreak() {
 			return DeveloperUtil.isDebugMode() ? 10 : durationBreak;
+		}
+
+		public long getDurationPostpone() {
+			return DeveloperUtil.isDebugMode() ? 10 : durationPostpone;
 		}
 
 		public LocalTime getLunchTime() {
