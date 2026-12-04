@@ -3,6 +3,7 @@ package lekanich.eye.logic;
 import lekanich.eye.EyeBundle;
 import lekanich.eye.exercise.ExerciseKeeper;
 import lekanich.eye.exercise.EyeExercise;
+import lekanich.eye.settings.EffectiveSettings;
 import lekanich.eye.settings.PluginSettings;
 import org.jetbrains.annotations.NotNull;
 
@@ -22,7 +23,7 @@ public record ExerciseTuple(String exercise, long durationBreak, boolean lunch) 
 			? exercises.getLunchExercise().getExerciseText()
 			: findExerciseMessage(exercises);
 
-		final long durationBreak = state.getDurationBreak() * (isLunchExercise ? 2 : 1);
+		final long durationBreak = EffectiveSettings.durationBreak(state) *(isLunchExercise ? 2 : 1);
 		return new ExerciseTuple(message, durationBreak, isLunchExercise);
 	}
 

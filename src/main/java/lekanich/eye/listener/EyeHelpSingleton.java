@@ -9,6 +9,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import lekanich.eye.exercise.ExerciseKeeper;
+import lekanich.eye.settings.EffectiveSettings;
 import lekanich.eye.settings.PluginSettings;
 import lekanich.eye.ui.EyeHelpDialog;
 import lombok.AccessLevel;
@@ -87,7 +88,7 @@ public class EyeHelpSingleton implements EyeHelpEvents.Listener {
 			return;
 		}
 
-		final long idleInMS = TimeUnit.SECONDS.toMillis(PluginSettings.getInstance().getState().getIdleTime());
+		final long idleInMS = TimeUnit.SECONDS.toMillis(EffectiveSettings.idleTime(PluginSettings.getInstance().getState()));
 		if (IDLE_LISTENER.checkIdle(idleInMS)) {
 			// the next break starts when the user is back
 			return;

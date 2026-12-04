@@ -4,6 +4,7 @@ import java.util.function.ToLongFunction;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.util.messages.Topic;
+import lekanich.eye.settings.EffectiveSettings;
 import lekanich.eye.settings.PluginSettings;
 import org.jetbrains.annotations.NotNull;
 
@@ -40,7 +41,7 @@ public final class EyeHelpEvents {
 	 * Schedule the next break after the work time and the extra delay.
 	 */
 	public static void publishNextRestEventWithDelay(final long delayInSeconds) {
-		publish(state -> state.getDurationWorkBeforeBreak() + delayInSeconds);
+		publish(state -> EffectiveSettings.workBeforeBreak(state) + delayInSeconds);
 	}
 
 	/**

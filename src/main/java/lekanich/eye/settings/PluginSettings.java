@@ -8,7 +8,6 @@ import com.intellij.openapi.components.State;
 import com.intellij.openapi.components.Storage;
 import com.intellij.util.xmlb.XmlSerializerUtil;
 import icons.EyeHelpIcons.EyeType;
-import lekanich.DeveloperUtil;
 import lekanich.eye.listener.EyeHelpEvents;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -116,22 +115,6 @@ public class PluginSettings implements PersistentStateComponent<PluginSettings.P
 		 * To keep if we should show the lunchtime exercise today
 		 */
 		private String lastLunchDate = null;
-
-		public long getDurationWorkBeforeBreak() {
-			return DeveloperUtil.isDebugMode() ? 15 : durationWorkBeforeBreak;
-		}
-
-		public long getIdleTime() {
-			return DeveloperUtil.isDebugMode() ? 13 : idleTime;
-		}
-
-		public long getDurationBreak() {
-			return DeveloperUtil.isDebugMode() ? 10 : durationBreak;
-		}
-
-		public long getDurationPostpone() {
-			return DeveloperUtil.isDebugMode() ? 10 : durationPostpone;
-		}
 
 		public LocalTime getLunchTime() {
 			return lunchTimeInMinutes > 0 ? LocalTime.of(lunchTimeInMinutes / 60, lunchTimeInMinutes % 60) : null;

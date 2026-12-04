@@ -18,6 +18,7 @@ import lekanich.eye.listener.EyeHelpEvents;
 import lekanich.eye.listener.EyeHelpSingleton;
 import lekanich.eye.listener.EyeHelpStatusEvents;
 import lekanich.eye.logic.ExerciseTuple;
+import lekanich.eye.settings.EffectiveSettings;
 import lekanich.eye.settings.PluginSettings;
 import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
@@ -60,7 +61,7 @@ public class EyeHelpDialog extends DialogWrapper {
         final PluginSettings.PluginAppState state = PluginSettings.getInstance().getState();
         if (state.isPostpone()) {
             // the next break comes after the postpone time, not after the full work time
-            EyeHelpEvents.publishRestEventIn(state.getDurationPostpone());
+            EyeHelpEvents.publishRestEventIn(EffectiveSettings.durationPostpone(state));
         } else {
             EyeHelpEvents.publishNextRestEvent();
         }
