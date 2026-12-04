@@ -16,10 +16,8 @@ import java.time.format.DateTimeFormatter;
 public record ExerciseTuple(String exercise, long durationBreak, boolean lunch) {
 	public static ExerciseTuple findExercise(final ExerciseKeeper exercises) {
 		final PluginSettings.PluginAppState state = PluginSettings.getInstance().getState();
-		final int delta = toMinute(LocalTime.now()) - toMinute(state.getLunchTime());
-
-		final boolean isLunchTime = delta > 0 && delta < 60;
-		boolean isLunchExercise = state.isEnableLunchTime() && showLunch(isLunchTime, state);
+		final boolean isLunchExercise = state.isEnableLunchTime()
+				&& isLunch(state.getLunchTime(), LocalTime.now(), LocalDate.now(), state.getLastLunchDate());
 		final String message = isLunchExercise
 			? exercises.getLunchExercise().getExerciseText()
 			: findExerciseMessage(exercises);
@@ -28,19 +26,29 @@ public record ExerciseTuple(String exercise, long durationBreak, boolean lunch) 
 		return new ExerciseTuple(message, durationBreak, isLunchExercise);
 	}
 
-	private static boolean showLunch(final boolean isLunchTime, final PluginSettings.PluginAppState state) {
-		return isLunchTime && !today().equals(state.getLastLunchDate());
+	/**
+	 * The lunch exercise is for one hour after the lunch time, once for a day.
+	 *
+	 * @param lastLunchDate ISO date when the lunch exercise was shown last time
+	 */
+	public static boolean isLunch(final LocalTime lunchTime, final LocalTime now, final LocalDate today, final String lastLunchDate) {
+		if (lunchTime == null) {
+			return false;
+		}
+
+		final int delta = toMinute(now) - toMinute(lunchTime);
+		return delta > 0 && delta < 60 && !format(today).equals(lastLunchDate);
 	}
 
 	/**
 	 * Call it when the lunch exercise was really shown to the user.
 	 */
 	public static void markLunchShown(final PluginSettings.PluginAppState state) {
-		state.setLastLunchDate(today());
+		state.setLastLunchDate(format(LocalDate.now()));
 	}
 
-	private static String today() {
-		return LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE);
+	private static String format(final LocalDate date) {
+		return date.format(DateTimeFormatter.ISO_LOCAL_DATE);
 	}
 
 	@NotNull
@@ -54,6 +62,6 @@ public record ExerciseTuple(String exercise, long durationBreak, boolean lunch) 
 	}
 
 	public static int toMinute(final LocalTime time) {
-		return time == null ? Integer.MIN_VALUE : time.getHour() * 60 + time.getMinute();
+		return time == null ? -1 : time.getHour() * 60 + time.getMinute();
 	}
 }

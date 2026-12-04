@@ -70,6 +70,7 @@ repositories {
 dependencies {
 	compileOnly(libs.lombok)
 	annotationProcessor(libs.lombok)
+	testImplementation(libs.junit)
 
 	detektPlugins(libs.detektFormatting)
 
