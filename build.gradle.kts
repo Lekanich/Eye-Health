@@ -145,11 +145,15 @@ intellijPlatform {
 	// https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-extension.html#intellijPlatform-pluginVerification-ides
 	pluginVerification {
 		ides {
+			// https://www.jetbrains.com/idea/download/other/
 			if (isNotCI) {
-				create(IntelliJPlatformType.IntellijIdeaCommunity, "2024.3.7")
-				create(IntelliJPlatformType.IntellijIdeaCommunity, "2025.2.6.2")
-				create(IntelliJPlatformType.IntellijIdea, "2025.3.4")
-				create(IntelliJPlatformType.IntellijIdea, "2026.1.1")
+				create(IntelliJPlatformType.IntellijIdeaCommunity, "2024.2.6")
+				create(IntelliJPlatformType.IntellijIdeaCommunity, "2024.3.7.1")
+				create(IntelliJPlatformType.IntellijIdeaCommunity, "2025.1.7.2")
+				create(IntelliJPlatformType.IntellijIdeaCommunity, "2025.2.6.4")
+				create(IntelliJPlatformType.IntellijIdea, "2025.3.6.2")
+				create(IntelliJPlatformType.IntellijIdea, "2026.1.5.1")
+				create(IntelliJPlatformType.IntellijIdea, "2026.2.5")
 			}
 			latest()
 		}
