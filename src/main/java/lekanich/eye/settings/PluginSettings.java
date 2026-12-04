@@ -160,13 +160,22 @@ public class PluginSettings implements PersistentStateComponent<PluginSettings.P
 		}
 
 		private static long calcMidnightTodaySeconds() {
-			final LocalDate today = LocalDate.now(ZoneId.systemDefault());
-			final LocalDateTime todayMidnight = LocalDateTime.of(today, LocalTime.MIDNIGHT).plusDays(1);
-			return todayMidnight.toEpochSecond(ZoneOffset.UTC);
+			return midnightAfter(LocalDateTime.now(ZoneId.systemDefault()));
 		}
 
 		private static long nowSeconds() {
 			return LocalDateTime.now().toEpochSecond(ZoneOffset.UTC);
+		}
+
+		/**
+		 * @return the next local midnight after the time, as seconds in the same "local time as UTC" scale as {@link #nowSeconds()}
+		 */
+		static long midnightAfter(final LocalDateTime time) {
+			return time.toLocalDate().plusDays(1).atStartOfDay().toEpochSecond(ZoneOffset.UTC);
+		}
+
+		static boolean isDisabledAt(final long stopUntilSeconds, final LocalDateTime time) {
+			return stopUntilSeconds >= time.toEpochSecond(ZoneOffset.UTC);
 		}
 
 		public static long getTimeToStopUntil() {
@@ -174,8 +183,7 @@ public class PluginSettings implements PersistentStateComponent<PluginSettings.P
 		}
 
 		public static boolean isTemporaryDisabled() {
-			final long nowSecondsUTC = nowSeconds();
-			return getTimeToStopUntil() >= nowSecondsUTC;
+			return isDisabledAt(getTimeToStopUntil(), LocalDateTime.now());
 		}
 	}
 }
