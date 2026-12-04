@@ -100,7 +100,8 @@ public class EyeHelpSingleton implements EyeHelpEvents.Listener {
 		}
 
 		final long idleInMS = TimeUnit.SECONDS.toMillis(EffectiveSettings.idleTime(PluginSettings.getInstance().getState()));
-		if (IDLE_LISTENER.checkIdle(idleInMS)) {
+		// idle is counted from IDE events only, so it is not valid when breaks must show for a minimized IDE
+		if (!PluginSettings.isActiveWhenMinimized() && IDLE_LISTENER.checkIdle(idleInMS)) {
 			// the next break starts when the user is back
 			return;
 		}
