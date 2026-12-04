@@ -33,14 +33,29 @@ public class EyeExercise {
 	private volatile String cache = null;
 
 	public static List<EyeExercise> findExercises() {
-		String text;
+		String text = "";
 		try {
 			final URL resource = ResourceUtil.getResource(EyeExercise.class.getClassLoader(), MAIN_FOLDER, "list.txt");
-			text = ResourceUtil.loadText(URLUtil.openStream(resource));
+			if (resource == null) {
+				log.warn("The list of exercises is not found");
+			} else {
+				text = ResourceUtil.loadText(URLUtil.openStream(resource));
+			}
 		} catch (IOException e) {
-			text = "";
+			log.warn("Cannot read the list of exercises", e);
 		}
-		return Stream.of(text.split("\\s")).map(EyeExercise::new).collect(Collectors.toList());
+		return parseList(text);
+	}
+
+	/**
+	 * @param text file names separated by whitespace
+	 * @return exercises without blank entries
+	 */
+	public static List<EyeExercise> parseList(final String text) {
+		return Stream.of(text.split("\\s+"))
+				.filter(name -> !name.isBlank())
+				.map(EyeExercise::new)
+				.collect(Collectors.toList());
 	}
 
 	public String getExerciseText() {

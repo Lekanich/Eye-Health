@@ -22,6 +22,7 @@
 - Keep the idle state in memory. The idle check does not change "disable for today" any more, so that choice stays after an IDE restart.
 - Check the settings when you press Apply. Duration of rest, duration between rest and idle time must be 1 or more. Idle time must be less than the duration between rest.
 - Use up the lunch exercise only when the dialog is shown. A hidden dialog does not use it up for the day.
+- Ignore blank lines in the exercise list. A missing or empty list now shows the fallback message.
 
 ### Security
 
