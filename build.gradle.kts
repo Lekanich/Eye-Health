@@ -8,9 +8,6 @@ fun properties(key: String): Provider<String> = providers.gradleProperty(key)
 
 fun environment(key: String): Provider<String> = providers.environmentVariable(key)
 
-fun isProperty(key: String, defaultValue: Boolean = false): Boolean =
-	getBooleanValue(providers.gradleProperty(key), key, "Property", defaultValue)
-
 fun isEnv(key: String, defaultValue: Boolean = false): Boolean =
 	getBooleanValue(providers.environmentVariable(key), key, "Environment", defaultValue)
 
@@ -188,29 +185,5 @@ tasks {
 //        jvmArgs.add("-Didea.ProcessCanceledException=disabled")
 //        systemProperty 'idea.auto.reload.plugins', false
 		systemProperty("eye.debug.run", true)
-	}
-}
-
-intellijPlatformTesting {
-	runIde {
-		register("runIdeForUiTests") {
-			type = IntelliJPlatformType.IntellijIdeaCommunity
-			version = properties("testPlatformVersion").get()
-			task {
-				jvmArgumentProviders +=
-					CommandLineArgumentProvider {
-						listOf(
-							"-Drobot-server.port=8082",
-							"-Dide.mac.message.dialogs.as.sheets=false",
-							"-Djb.privacy.policy.text=<!--999.999-->",
-							"-Djb.consents.confirmation.enabled=false",
-						)
-					}
-			}
-
-			plugins {
-				robotServerPlugin()
-			}
-		}
 	}
 }
