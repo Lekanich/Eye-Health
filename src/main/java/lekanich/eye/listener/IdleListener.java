@@ -1,9 +1,10 @@
 package lekanich.eye.listener;
 
-import java.awt.AWTEvent;
-import java.awt.event.AWTEventListener;
 import lekanich.eye.settings.PluginSettings;
 import lekanich.eye.ui.EyeHelpDialog;
+
+import java.awt.*;
+import java.awt.event.AWTEventListener;
 
 
 /**
@@ -33,9 +34,12 @@ public class IdleListener implements AWTEventListener {
 	 * @return true if the user is idle, so the break must be skipped
 	 */
 	public boolean checkIdle(final long idleTimeMs) {
-		if (!idle && !PluginSettings.isDisabled()) {
-			idle = System.currentTimeMillis() - lastEventTime > idleTimeMs;
+		if (idle || PluginSettings.isDisabled()) {
+			return idle;
 		}
+
+		final long duration = System.currentTimeMillis() - lastEventTime;
+		idle = duration > idleTimeMs;
 		return idle;
 	}
 }
