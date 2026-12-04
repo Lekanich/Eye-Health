@@ -1,6 +1,5 @@
 package lekanich;
 
-import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -10,16 +9,7 @@ import lombok.NoArgsConstructor;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class DeveloperUtil {
-	private static final boolean DEBUG_MODE;
-
-	static {
-		/*
-		 * static debug mode
-		 */
-		DEBUG_MODE = Optional.ofNullable(System.getProperty("eye.debug.run"))
-				.filter(value -> Boolean.TRUE.toString().equalsIgnoreCase(value))
-				.isPresent();
-	}
+	private static final boolean DEBUG_MODE = Boolean.getBoolean("eye.debug.run");
 
 	public static boolean isDebugMode() {
 		return DEBUG_MODE;
