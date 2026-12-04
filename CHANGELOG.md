@@ -6,8 +6,6 @@
 
 ### Added
 
-- Add unit tests for the lunch window and the exercise list.
-
 ### Changed
 
 ### Deprecated
