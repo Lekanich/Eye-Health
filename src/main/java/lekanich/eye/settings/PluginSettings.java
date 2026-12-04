@@ -185,6 +185,17 @@ public class PluginSettings implements PersistentStateComponent<PluginSettings.P
 			return stopUntilSeconds >= time.toEpochSecond(ZoneOffset.UTC);
 		}
 
+		static boolean isExpiredAt(final long stopUntilSeconds, final LocalDateTime time) {
+			return stopUntilSeconds != 0 && !isDisabledAt(stopUntilSeconds, time);
+		}
+
+		/**
+		 * @return true if "off for today" was set and the midnight is gone, but nobody cleared it yet
+		 */
+		public static boolean isExpired() {
+			return isExpiredAt(getTimeToStopUntil(), LocalDateTime.now());
+		}
+
 		public static long getTimeToStopUntil() {
 			return PropertiesComponent.getInstance().getLong(STOP_UNTIL_THE_END_OF_THE_DAY, 0L);
 		}

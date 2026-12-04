@@ -32,6 +32,7 @@
 - Show no lunch time as chosen on a new install. Before, the settings page always showed a change and saved 08:00 without your choice.
 - Show breaks when the IDE is minimized and "Show when minimized" is on, also when you work in another application. The idle check does not skip these breaks any more.
 - Stop the old break timer and the old idle listener when the plugin updates without an IDE restart.
+- Start the breaks again on the next day after "off for today", also when the computer sleeps through the night. The first activity after midnight starts the break timer.
 
 ### Security
 

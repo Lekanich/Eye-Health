@@ -1,6 +1,7 @@
 package lekanich.eye.listener;
 
 import lekanich.eye.settings.PluginSettings;
+import lekanich.eye.settings.PluginSettings.TemporaryDisableEyeHelpSetting;
 
 import java.awt.*;
 import java.awt.event.AWTEventListener;
@@ -20,6 +21,12 @@ public class IdleListener implements AWTEventListener {
 	public void eventDispatched(final AWTEvent event) {
 		// we will track all UI events and will save the date
 		lastEventTime = System.currentTimeMillis();
+		// the timer booked for midnight stops while the computer sleeps, so the first activity after midnight starts the breaks
+		if (TemporaryDisableEyeHelpSetting.isExpired()) {
+			idle = false;
+			EyeHelpStatusEvents.publishActive();
+			return;
+		}
 		if (idle) {
 			idle = false;
 			EyeHelpStatusEvents.publishUserBack();

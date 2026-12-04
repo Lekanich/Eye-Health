@@ -28,4 +28,17 @@ public class TemporaryDisableTest {
 
 		assertFalse(TemporaryDisableEyeHelpSetting.isDisabledAt(until, LocalDateTime.of(2026, 3, 11, 0, 1)));
 	}
+
+	@Test
+	public void expiresOnlyAfterMidnight() {
+		final long until = TemporaryDisableEyeHelpSetting.midnightAfter(LocalDateTime.of(2026, 3, 10, 17, 0));
+
+		assertFalse(TemporaryDisableEyeHelpSetting.isExpiredAt(until, LocalDateTime.of(2026, 3, 10, 23, 59)));
+		assertTrue(TemporaryDisableEyeHelpSetting.isExpiredAt(until, LocalDateTime.of(2026, 3, 11, 9, 0)));
+	}
+
+	@Test
+	public void notSetIsNotExpired() {
+		assertFalse(TemporaryDisableEyeHelpSetting.isExpiredAt(0, LocalDateTime.of(2026, 3, 11, 9, 0)));
+	}
 }
