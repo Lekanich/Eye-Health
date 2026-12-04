@@ -74,6 +74,12 @@ public class PluginSettingsPage implements SearchableConfigurable {
 		// addItem selects the first item, but the user has chosen nothing yet
 		timeComboBox.setSelectedItem(null);
 
+		// add the listeners once, reset() runs many times
+		enablePluginCheckBox.addActionListener(e -> updatePluginStatusLabel());
+		showMinimizedCheckBox.addActionListener(e -> updateMinimizedLabel());
+		allowPostponeTheEyeCheckBox.addActionListener(e -> updatePostponeLabel());
+		enableLunchTime.addActionListener(e -> updateLunchStatusLabel());
+
 		reset();
 
 		return mainPanel;
@@ -180,13 +186,10 @@ public class PluginSettingsPage implements SearchableConfigurable {
 		iconComboBox.setSelectedItem(state.getEyeType());
 		//
 		enablePluginCheckBox.setSelected(state.isEnable());
-		enablePluginCheckBox.addActionListener(e -> updatePluginStatusLabel());
 		//
 		showMinimizedCheckBox.setSelected(state.isShowWhenMinimized());
-		showMinimizedCheckBox.addActionListener(e -> updateMinimizedLabel());
 		//
 		allowPostponeTheEyeCheckBox.setSelected(state.isPostpone());
-		allowPostponeTheEyeCheckBox.addActionListener(e -> updatePostponeLabel());
 		//
 		durationOfRestTextField.setText(String.valueOf(state.getDurationBreak()));
 		durationBetweenRestTextField.setText(String.valueOf(TimeUnit.SECONDS.toMinutes(state.getDurationWorkBeforeBreak())));
@@ -194,7 +197,6 @@ public class PluginSettingsPage implements SearchableConfigurable {
 		idleTextField.setText(String.valueOf(TimeUnit.SECONDS.toMinutes(state.getIdleTime())));
 		// Lunchtime settings
 		enableLunchTime.setSelected(state.isEnableLunchTime());
-		enableLunchTime.addActionListener(e -> updateLunchStatusLabel());
 		timeComboBox.setSelectedItem(state.getLunchTime());
 
 		changeStatus();
