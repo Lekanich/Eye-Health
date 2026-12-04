@@ -31,7 +31,6 @@ plugins {
 	alias(libs.plugins.intelliJPlatform)
 	alias(libs.plugins.changelog)
 	checkstyle
-	alias(libs.plugins.git.statistic)
 }
 
 group = properties("pluginGroup").get()

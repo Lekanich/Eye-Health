@@ -1,0 +1,23 @@
+import lekanich.common.gradle.statistic.GitStatisticPlugin
+
+initscript {
+	repositories {
+		maven { url = uri("https://plugins.gradle.org/m2/") }
+		maven {
+			url = uri("https://maven.pkg.github.com/lekanich/GradlePlugins")
+			credentials {
+				username = System.getenv("GITHUB_ACTOR") ?: System.getenv("GH_ACTOR")
+				password = System.getenv("GITHUB_TOKEN") ?: System.getenv("GH_TOKEN")
+			}
+		}
+	}
+	dependencies {
+		classpath("io.github.lekanich.git-statistic:io.github.lekanich.git-statistic.gradle.plugin:1.0.0")
+	}
+}
+
+gradle.beforeProject { project ->
+	if (project == project.rootProject && project.name != "buildSrc") {
+		project.pluginManager.apply(GitStatisticPlugin)
+	}
+}
