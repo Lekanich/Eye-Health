@@ -3,7 +3,6 @@ package lekanich.eye.settings;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.options.ConfigurationException;
 import com.intellij.openapi.options.SearchableConfigurable;
-import com.intellij.openapi.util.text.StringUtil;
 import com.intellij.ui.JBColor;
 import icons.EyeHelpIcons;
 import icons.EyeHelpIcons.EyeType;
@@ -29,7 +28,6 @@ import java.util.stream.Stream;
  */
 public class PluginSettingsPage implements SearchableConfigurable {
 	private static final String PAGE_NAME = "Eye Help";
-	private static final IntegerNumberVerifier POSITIVE_INTEGER_VERIFIER = new IntegerNumberVerifier();
 	private final PluginSettings settings;
 	private JTextField durationBetweenRestTextField;
 	private JCheckBox enablePluginCheckBox;
@@ -77,17 +75,6 @@ public class PluginSettingsPage implements SearchableConfigurable {
 
 		reset();
 
-		durationPostponeTextField.setInputVerifier(POSITIVE_INTEGER_VERIFIER);
-		durationBetweenRestTextField.setInputVerifier(POSITIVE_INTEGER_VERIFIER);
-		durationOfRestTextField.setInputVerifier(POSITIVE_INTEGER_VERIFIER);
-		idleTextField.setInputVerifier(new InputVerifier() {
-			@Override
-			public boolean verify(final JComponent input) {
-				return POSITIVE_INTEGER_VERIFIER.verify(input)
-					&& Long.parseLong(durationBetweenRestTextField.getText()) > Long.parseLong(((JTextField) input).getText());
-			}
-		});
-
 		return mainPanel;
 	}
 
@@ -121,6 +108,15 @@ public class PluginSettingsPage implements SearchableConfigurable {
 	public void apply() throws ConfigurationException {
 		final PluginSettings.PluginAppState state = settings.getState();
 
+		// check all values before the first change of the state
+		final long durationBreak = parsePositive(durationOfRestTextField);
+		final long workMinutes = parsePositive(durationBetweenRestTextField);
+		final long idleMinutes = parsePositive(idleTextField);
+		final long durationPostpone = parseNotNegative(durationPostponeTextField);
+		if (idleMinutes >= workMinutes) {
+			throw new ConfigurationException(EyeBundle.message("eye.settings.config.error.idle"), EyeBundle.message("eye.settings.config.error.duration"));
+		}
+
 		final boolean turnedOn = !state.isEnable() && enablePluginCheckBox.isSelected();
 
 		if (state.getEyeType() != iconComboBox.getSelectedItem()) {
@@ -138,14 +134,10 @@ public class PluginSettingsPage implements SearchableConfigurable {
 		state.setPostpone(allowPostponeTheEyeCheckBox.isSelected());
 		state.setEnableLunchTime(enableLunchTime.isSelected());
 
-		try {
-			state.setDurationBreak(Long.parseLong(durationOfRestTextField.getText()));
-			state.setDurationWorkBeforeBreak(TimeUnit.MINUTES.toSeconds(Long.parseLong(durationBetweenRestTextField.getText())));
-			state.setDurationPostpone(Long.parseLong(durationPostponeTextField.getText()));
-			state.setIdleTime(TimeUnit.MINUTES.toSeconds(Long.parseLong(idleTextField.getText())));
-		} catch (NumberFormatException e) {
-			throw new ConfigurationException("Cannot apply that values", e, EyeBundle.message("eye.settings.config.error.duration"));
-		}
+		state.setDurationBreak(durationBreak);
+		state.setDurationWorkBeforeBreak(TimeUnit.MINUTES.toSeconds(workMinutes));
+		state.setDurationPostpone(durationPostpone);
+		state.setIdleTime(TimeUnit.MINUTES.toSeconds(idleMinutes));
 
 		Object lunchTime = timeComboBox.getSelectedItem();
 		if (lunchTime instanceof LocalTime) {
@@ -158,6 +150,26 @@ public class PluginSettingsPage implements SearchableConfigurable {
 		}
 
 		changeStatus();
+	}
+
+	private static long parsePositive(final JTextField field) throws ConfigurationException {
+		final long value = parseNotNegative(field);
+		if (value < 1) {
+			throw new ConfigurationException(EyeBundle.message("eye.settings.config.error.positive"), EyeBundle.message("eye.settings.config.error.duration"));
+		}
+		return value;
+	}
+
+	private static long parseNotNegative(final JTextField field) throws ConfigurationException {
+		try {
+			final long value = Long.parseLong(field.getText().trim());
+			if (value < 0) {
+				throw new NumberFormatException(field.getText());
+			}
+			return value;
+		} catch (NumberFormatException e) {
+			throw new ConfigurationException(EyeBundle.message("eye.settings.config.error.number"), EyeBundle.message("eye.settings.config.error.duration"));
+		}
 	}
 
 	@Override
@@ -211,14 +223,6 @@ public class PluginSettingsPage implements SearchableConfigurable {
 	private void updateLunchStatusLabel() {
 		updateStatusLabel(statusLunchtime, enableLunchTime.isSelected());
 		timeComboBox.setEnabled(enableLunchTime.isSelected());
-	}
-
-	private static class IntegerNumberVerifier extends InputVerifier {
-
-		@Override
-		public boolean verify(final JComponent input) {
-			return StringUtil.isNotNegativeNumber(((JTextField) input).getText());
-		}
 	}
 
 	private record IconTextDecorator(ListCellRenderer<? super EyeType> delegate) implements ListCellRenderer<EyeType> {

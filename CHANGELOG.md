@@ -20,6 +20,7 @@
 - Disconnect the status bar widget from the message bus when the widget is disposed.
 - Start the break timer after settings are saved. The timer uses the new durations.
 - Keep the idle state in memory. The idle check does not change "disable for today" any more, so that choice stays after an IDE restart.
+- Check the settings when you press Apply. Duration of rest, duration between rest and idle time must be 1 or more. Idle time must be less than the duration between rest.
 
 ### Security
 
