@@ -49,6 +49,7 @@ public class EyeHelpPanel extends JBPanel<EyeHelpPanel> implements Disposable {
 	private static final int DEFAULT_WIDTH = 400;
 	private final EyeHelpDialog dialog;
 	private final JClockPanel clockPanel;
+	private final boolean lunch;
 
 	private static final class JClockPanel extends JBPanel<JClockPanel> {
 		private final JBLabel counterLabel;
@@ -95,6 +96,7 @@ public class EyeHelpPanel extends JBPanel<EyeHelpPanel> implements Disposable {
 		setBorder(JBUI.Borders.empty());
 
 		final ExerciseTuple exercise = ExerciseTuple.findExercise(exercises);
+		this.lunch = exercise.lunch();
 
 		// configure exercise panel
 		final JEditorPane browser = createBrowser();
@@ -129,6 +131,10 @@ public class EyeHelpPanel extends JBPanel<EyeHelpPanel> implements Disposable {
 		dialog.addKeyListener(create(KeyListener.class, this, "closeParent", "keyCode", "keyPressed"));
 
 		startRefreshSeconds();
+	}
+
+	public boolean isLunch() {
+		return lunch;
 	}
 
 	@Override

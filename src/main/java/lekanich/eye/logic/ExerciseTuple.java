@@ -13,7 +13,7 @@ import java.time.format.DateTimeFormatter;
 /**
  * @author Lekanich
  */
-public record ExerciseTuple(String exercise, long durationBreak) {
+public record ExerciseTuple(String exercise, long durationBreak, boolean lunch) {
 	public static ExerciseTuple findExercise(final ExerciseKeeper exercises) {
 		final PluginSettings.PluginAppState state = PluginSettings.getInstance().getState();
 		final int delta = toMinute(LocalTime.now()) - toMinute(state.getLunchTime());
@@ -25,22 +25,22 @@ public record ExerciseTuple(String exercise, long durationBreak) {
 			: findExerciseMessage(exercises);
 
 		final long durationBreak = state.getDurationBreak() * (isLunchExercise ? 2 : 1);
-		return new ExerciseTuple(message, durationBreak);
+		return new ExerciseTuple(message, durationBreak, isLunchExercise);
 	}
 
 	private static boolean showLunch(final boolean isLunchTime, final PluginSettings.PluginAppState state) {
-		if (!isLunchTime) {
-			return false;
-		}
+		return isLunchTime && !today().equals(state.getLastLunchDate());
+	}
 
-		final String lastLunchDate = state.getLastLunchDate();
-		final String dateNow = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE);
-		if (!dateNow.equals(lastLunchDate)) {
-			state.setLastLunchDate(dateNow);
-			return true;
-		} else {
-			return false;
-		}
+	/**
+	 * Call it when the lunch exercise was really shown to the user.
+	 */
+	public static void markLunchShown(final PluginSettings.PluginAppState state) {
+		state.setLastLunchDate(today());
+	}
+
+	private static String today() {
+		return LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE);
 	}
 
 	@NotNull

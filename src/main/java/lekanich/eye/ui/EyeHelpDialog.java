@@ -19,6 +19,7 @@ import lekanich.eye.EyeBundle;
 import lekanich.eye.listener.EyeHelpListener;
 import lekanich.eye.listener.EyeHelpSingleton;
 import lekanich.eye.listener.EyeHelpStatusListener;
+import lekanich.eye.logic.ExerciseTuple;
 import lekanich.eye.settings.PluginSettings;
 import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
@@ -83,6 +84,10 @@ public class EyeHelpDialog extends DialogWrapper {
                 .setValue(LAST_TIME_EYE_HELP_SHOWN, String.valueOf(System.currentTimeMillis()));
 
         if (show) {
+            if (centralPanel.isLunch()) {
+                // the lunch exercise is used up only when the user can see it
+                ExerciseTuple.markLunchShown(PluginSettings.getInstance().getState());
+            }
             super.show();
         }
     }
