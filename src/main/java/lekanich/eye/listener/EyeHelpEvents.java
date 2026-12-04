@@ -27,7 +27,7 @@ public final class EyeHelpEvents {
 	}
 
 	public static void subscribe(@NotNull final Listener listener) {
-		ApplicationManager.getApplication().getMessageBus().connect().subscribe(TOPIC, listener);
+		ApplicationManager.getApplication().getMessageBus().connect(PluginSettings.getInstance()).subscribe(TOPIC, listener);
 	}
 
 	/**

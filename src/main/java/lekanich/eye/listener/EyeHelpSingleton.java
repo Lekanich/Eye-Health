@@ -1,5 +1,6 @@
 package lekanich.eye.listener;
 
+import com.intellij.openapi.util.Disposer;
 import com.intellij.util.concurrency.EdtExecutorService;
 import java.awt.AWTEvent;
 import java.awt.Toolkit;
@@ -35,6 +36,11 @@ public class EyeHelpSingleton implements EyeHelpEvents.Listener {
 	static {
 		// register once: a repeated registration makes the listener run many times for each event
 		Toolkit.getDefaultToolkit().addAWTEventListener(IDLE_LISTENER, EVENT_MASK);
+		// unload of the plugin: remove the listener and the scheduled break of the old version
+		Disposer.register(PluginSettings.getInstance(), () -> {
+			Toolkit.getDefaultToolkit().removeAWTEventListener(IDLE_LISTENER);
+			instance.cancelScheduled();
+		});
 	}
 
 	private static final AtomicBoolean STATUS_SUBSCRIBED = new AtomicBoolean(false);
@@ -73,11 +79,16 @@ public class EyeHelpSingleton implements EyeHelpEvents.Listener {
 		this.exercises.set(exercises);
 	}
 
+	private synchronized void cancelScheduled() {
+		final ScheduledFuture<?> scheduled = future.getAndSet(null);
+		if (scheduled != null) {
+			scheduled.cancel(false);
+		}
+	}
+
 	@Override
 	public synchronized void scheduleEyeHelp(final long delayInSeconds) {
-		if (future.get() != null) {
-			future.get().cancel(false);
-		}
+		cancelScheduled();
 
 		future.set(EdtExecutorService.getScheduledExecutorInstance()
 				.schedule(EyeHelpSingleton::showBreak, delayInSeconds, TimeUnit.SECONDS));
