@@ -27,6 +27,11 @@
 - Use up the lunch exercise only when the dialog is shown. A hidden dialog does not use it up for the day.
 - Ignore blank lines in the exercise list. A missing or empty list now shows the fallback message.
 - Return early from the lunch time check when no lunch time is set.
+- Keep the breaks running after "off for today". Before, breaks could stop for good when you turned the plugin off and on in the settings.
+- Start a new break timer when you change "Duration between rest". Before, the old time stayed in use for the next break.
+- Show no lunch time as chosen on a new install. Before, the settings page always showed a change and saved 08:00 without your choice.
+- Show breaks when the IDE is minimized and "Show when minimized" is on, also when you work in another application. The idle check does not skip these breaks any more.
+- Stop the old break timer and the old idle listener when the plugin updates without an IDE restart.
 
 ### Security
 
