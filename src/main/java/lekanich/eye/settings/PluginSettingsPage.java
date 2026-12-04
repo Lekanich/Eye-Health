@@ -66,7 +66,7 @@ public class PluginSettingsPage implements SearchableConfigurable {
 		Stream.of(EyeHelpIcons.EyeType.values())
 			.forEach(iconComboBox::addItem);
 		iconComboBox.setRenderer(new IconTextDecorator(iconComboBox.getRenderer()));
-		// every 30 minutes, from 11:00
+		// every 30 minutes, from 08:00 to 20:00
 		final int hourOffset = 60 * 8;
 		IntStream.range(0, 12 * 2 + 1)
 			.map(i -> i * 30 + hourOffset)

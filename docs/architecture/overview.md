@@ -33,9 +33,9 @@ All source files are in `src/main/java`.
 | `icons.EyeHelpIcons` | Load the SVG icons. Define the `EyeType` icon themes. |
 | `lekanich.DeveloperUtil` | Read the `eye.debug.run` system property. |
 | `lekanich.eye.EyeBundle` | Give access to the text in `messages/EyeBundle.properties`. |
-| `lekanich.eye.PluginStartupActivity` | Start the plugin. Run one time for each application. |
+| `lekanich.eye.PluginStartupActivity` | Start the plugin. Run one time for each application. Handle the `ACTIVE` and `TEMPORARY_DISABLED` status events. |
 | `lekanich.eye.EyeHelpTemporaryStatusBarWidgetFactory` | Create the status bar widget. |
-| `lekanich.eye.EyeTemporaryStatusBarWidget` | Show the eye icon. Handle the click. |
+| `lekanich.eye.EyeTemporaryStatusBarWidget` | Show the eye icon. Handle the click. Refresh on each status event. |
 | `lekanich.eye.action` | Two actions: enable the plugin, and disable it until the end of the day. |
 | `lekanich.eye.exercise` | Load the exercise text. Choose an exercise. |
 | `lekanich.eye.listener` | Schedule the breaks. Detect idle time. Define the two message bus topics. |
@@ -69,7 +69,7 @@ Each topic has one helper class. Use the helper class and not the topic.
 | Topic | Helper class | Subscriber | Purpose |
 |---|---|---|---|
 | Break | `EyeHelpEvents` | `EyeHelpSingleton` | Schedule the next break. |
-| Status | `EyeHelpStatusEvents` | Status bar widgets | Change the icon and the disable state. |
+| Status | `EyeHelpStatusEvents` | `PluginStartupActivity` (one listener), status bar widgets | The listener changes the disable state. The widgets refresh the icon. |
 
 The status topic has five values:
 `ACTIVE`, `TEMPORARY_DISABLED`, `ICON_CHANGE`, `IDLE` and `USER_BACK`.
@@ -99,7 +99,7 @@ flowchart LR
     Dialog -->|ACTIVE| Status[EyeHelpStatusEvents]
     Idle -->|IDLE, USER_BACK| Status
     Status --> Widget[EyeTemporaryStatusBarWidget]
-    Widget -->|reactivate or deactivate| Settings[PluginSettings]
+    Status -->|ACTIVE, TEMPORARY_DISABLED| Settings[PluginSettings]
     Settings --> Events
     Page[PluginSettingsPage] --> Settings
 ```
@@ -147,11 +147,6 @@ These items are in the code at this time. They do not stop the plugin from worki
 1. **Debug values in getters.** In debug mode, the getters of `PluginAppState` return fixed values.
    They ignore the values of the user. The settings page then shows the debug values.
    The effect on the saved settings file is not verified.
-2. **Unused property.** The dialog writes `lastTimeEyeHelpWereShown`. No code reads it.
-3. **Repeated widget logic.** Each open project frame has one widget.
-   Each widget handles the `ACTIVE` and `TEMPORARY_DISABLED` events. With N frames, the logic runs N times.
-   The repeated calls are harmless. They only schedule the same break again.
-4. **Old comment.** A code comment says the lunch list starts at 11:00. The list starts at 08:00.
 
 ## 10. Test coverage
 

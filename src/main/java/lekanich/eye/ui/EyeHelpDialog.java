@@ -3,7 +3,6 @@ package lekanich.eye.ui;
 import javax.swing.Action;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
-import com.intellij.ide.util.PropertiesComponent;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.project.ProjectManager;
@@ -30,7 +29,6 @@ import org.jetbrains.annotations.Nullable;
  */
 public class EyeHelpDialog extends DialogWrapper {
     private static final Logger log = Logger.getInstance(EyeHelpDialog.class);
-    private static final String LAST_TIME_EYE_HELP_SHOWN = "lastTimeEyeHelpWereShown";
     private static EyeHelpDialog ourInstance;
     private final EyeHelpPanel centralPanel;
     private final boolean show;
@@ -95,9 +93,6 @@ public class EyeHelpDialog extends DialogWrapper {
     public void show() {
         // se widget to active since we back to show "exercise message"
         EyeHelpStatusEvents.publishActive();
-
-        PropertiesComponent.getInstance()
-                .setValue(LAST_TIME_EYE_HELP_SHOWN, String.valueOf(System.currentTimeMillis()));
 
         if (show) {
             if (centralPanel.isLunch()) {

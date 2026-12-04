@@ -11,6 +11,8 @@ import lekanich.eye.exercise.ExerciseKeeper;
 import lekanich.eye.exercise.EyeExercise;
 import lekanich.eye.listener.EyeHelpEvents;
 import lekanich.eye.listener.EyeHelpSingleton;
+import lekanich.eye.listener.EyeHelpStatusEvents;
+import lekanich.eye.settings.PluginSettings;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,6 +39,15 @@ public class PluginStartupActivity implements ProjectActivity {
 
 		// register topic and subscribe listener to do payload
 		EyeHelpEvents.subscribe(EyeHelpSingleton.getInstance());
+
+		// handle the status changes once, not once for each project frame widget
+		EyeHelpStatusEvents.subscribe(PluginSettings.getInstance(), status -> {
+			if (status == EyeHelpStatusEvents.Status.ACTIVE) {
+				PluginSettings.TemporaryDisableEyeHelpSetting.reactivate();
+			} else if (status == EyeHelpStatusEvents.Status.TEMPORARY_DISABLED) {
+				PluginSettings.TemporaryDisableEyeHelpSetting.deactivateEyeHelp();
+			}
+		});
 
 		// load list of exercises
 		EyeHelpSingleton.getInstance().setExercises(new ExerciseKeeper(EyeExercise.findExercises()));

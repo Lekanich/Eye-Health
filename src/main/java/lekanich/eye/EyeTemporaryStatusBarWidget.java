@@ -50,12 +50,7 @@ public class EyeTemporaryStatusBarWidget
 
 	@Override
 	public void statusChanged(@NotNull final Status status) {
-		if (status == Status.ACTIVE) {
-			PluginSettings.TemporaryDisableEyeHelpSetting.reactivate();
-		} else if (status == Status.TEMPORARY_DISABLED) {
-			PluginSettings.TemporaryDisableEyeHelpSetting.deactivateEyeHelp();
-		}
-		// ICON_CHANGE, IDLE, USER_BACK (just refresh)
+		// the state changes are handled once in PluginStartupActivity, the widget only refreshes
 		update();
 	}
 

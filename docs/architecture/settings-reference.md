@@ -45,13 +45,10 @@ If one field is not valid, the plugin saves nothing.
 |---|---|---|
 | All settings in the table above | File `lekanich.eye-help.xml` | State name `EyeHelpSettings` |
 | End of the day for "disable for today" | `PropertiesComponent` | `stopUntilTheTime` |
-| Time the dialog was last shown | `PropertiesComponent` | `lastTimeEyeHelpWereShown` |
 
 The value of `stopUntilTheTime` is the next midnight in epoch seconds.
 The code builds the value from the local date and treats it as UTC.
 `isTemporaryDisabled()` uses the same rule for the current time. The two values stay consistent.
-
-No code reads `lastTimeEyeHelpWereShown` at this time.
 
 ## 6. Debug override
 
