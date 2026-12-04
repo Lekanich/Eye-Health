@@ -16,7 +16,6 @@ import org.jetbrains.annotations.Nullable;
 import javax.swing.*;
 import java.awt.*;
 import java.time.LocalTime;
-import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -68,9 +67,12 @@ public class PluginSettingsPage implements SearchableConfigurable {
 		iconComboBox.setRenderer(new IconTextDecorator(iconComboBox.getRenderer()));
 		// every 30 minutes, from 08:00 to 20:00
 		final int hourOffset = 60 * 8;
+		timeComboBox.removeAllItems();
 		IntStream.range(0, 12 * 2 + 1)
 			.map(i -> i * 30 + hourOffset)
 			.forEach(i -> timeComboBox.addItem(LocalTime.of(i / 60, i % 60)));
+		// addItem selects the first item, but the user has chosen nothing yet
+		timeComboBox.setSelectedItem(null);
 
 		reset();
 
@@ -193,8 +195,7 @@ public class PluginSettingsPage implements SearchableConfigurable {
 		// Lunchtime settings
 		enableLunchTime.setSelected(state.isEnableLunchTime());
 		enableLunchTime.addActionListener(e -> updateLunchStatusLabel());
-		Optional.ofNullable(state.getLunchTime())
-			.ifPresent(it -> timeComboBox.setSelectedItem(it));
+		timeComboBox.setSelectedItem(state.getLunchTime());
 
 		changeStatus();
 	}
