@@ -13,6 +13,7 @@ import com.intellij.util.Consumer;
 import com.intellij.util.concurrency.EdtExecutorService;
 import icons.EyeHelpIcons;
 import icons.EyeHelpIcons.EyeType;
+import lekanich.eye.listener.EyeHelpSingleton;
 import lekanich.eye.listener.EyeHelpStatusListener;
 import lekanich.eye.settings.PluginSettings;
 import org.jetbrains.annotations.Nls;
@@ -55,7 +56,7 @@ public class EyeTemporaryStatusBarWidget
 		} else if (status == Status.TEMPORARY_DISABLED) {
 			PluginSettings.TemporaryDisableEyeHelpSetting.deactivateEyeHelp();
 		}
-		// ICON_CHANGE (just refresh)
+		// ICON_CHANGE, IDLE, USER_BACK (just refresh)
 		update();
 	}
 
@@ -107,7 +108,7 @@ public class EyeTemporaryStatusBarWidget
 
 	@Override
 	public @NotNull Icon getIcon() {
-		return PluginSettings.TemporaryDisableEyeHelpSetting.isTemporaryDisabled()
+		return PluginSettings.TemporaryDisableEyeHelpSetting.isTemporaryDisabled() || EyeHelpSingleton.isIdle()
 				? EyeHelpIcons.EYE_OFF
 				: Optional.ofNullable(PluginSettings.getInstance())
 				.map(PluginSettings::getState)

@@ -38,6 +38,10 @@ public class EyeHelpSingleton implements EyeHelpListener {
 	private final AtomicReference<ScheduledFuture<?>> future = new AtomicReference<>(null);
 	private final AtomicReference<ExerciseKeeper> exercises = new AtomicReference<>(new ExerciseKeeper(Collections.emptyList()));
 
+	public static boolean isIdle() {
+		return IDLE_LISTENER.isIdle();
+	}
+
 	@NotNull
 	public ExerciseKeeper getExercises() {
 		return exercises.get();

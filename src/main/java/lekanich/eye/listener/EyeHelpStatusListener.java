@@ -12,6 +12,10 @@ public interface EyeHelpStatusListener {
 	void statusChanged(final Status status);
 
 	enum Status {
-		ACTIVE, TEMPORARY_DISABLED, DISABLED, ICON_CHANGE
+		ACTIVE, TEMPORARY_DISABLED, DISABLED, ICON_CHANGE,
+		/** the user is idle (in memory only, it does not change the disable for today flag) */
+		IDLE,
+		/** the user is back after the idle state */
+		USER_BACK
 	}
 }

@@ -6,6 +6,8 @@
 
 ### Added
 
+- Show the "off" status bar icon while you are idle. The icon comes back when you move the mouse or press a key.
+
 ### Changed
 
 ### Deprecated
