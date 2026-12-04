@@ -4,24 +4,17 @@ lombok = "1.18.48"
 junit = "4.13.2"
 
 #plugins
-kotlin = "2.4.21"
 changelog = "2.5.0"
 intelliJPlatform = "2.20.1"
-detekt = "1.23.8"
 
 [libraries]
 lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
 junit = { module = "junit:junit", version.ref = "junit" }
-detektFormatting = { module = "io.gitlab.arturbosch.detekt:detekt-formatting", version.ref = "detekt" }
 
 
 [plugins]
-# Kotlin support
-kotlin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 # gradle-changelog-plugin - read more: https://github.com/JetBrains/gradle-changelog-plugin
 changelog = { id = "org.jetbrains.changelog", version.ref = "changelog" }
 # gradle-intellij-plugin - read more: https://github.com/JetBrains/gradle-intellij-plugin
 intelliJPlatform = { id = "org.jetbrains.intellij.platform", version.ref = "intelliJPlatform" }
-# detekt linter - read more: https://detekt.github.io/detekt/gradle.html
-detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 git-statistic = { id = "io.github.lekanich.git-statistic", version = "1.0.0" }

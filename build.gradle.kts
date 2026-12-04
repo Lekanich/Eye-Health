@@ -1,4 +1,3 @@
-import io.gitlab.arturbosch.detekt.Detekt
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
@@ -29,10 +28,8 @@ val isNotCI: Boolean
 plugins {
 	// Java support
 	java
-	alias(libs.plugins.kotlin)
 	alias(libs.plugins.intelliJPlatform)
 	alias(libs.plugins.changelog)
-	alias(libs.plugins.detekt)
 	checkstyle
 	alias(libs.plugins.git.statistic)
 }
@@ -44,11 +41,6 @@ val jdkVersion = 21
 println("ArtifactVersion is : ${properties("pluginVersion").get()}")
 println("Java version is : ${System.getProperty("java.version")}")
 println("Java runtime version is : ${System.getProperty("java.runtime.version")}")
-
-// Set the JVM language level used to build the project.
-kotlin {
-	jvmToolchain(jdkVersion)
-}
 
 java {
 	toolchain {
@@ -72,7 +64,6 @@ dependencies {
 	annotationProcessor(libs.lombok)
 	testImplementation(libs.junit)
 
-	detektPlugins(libs.detektFormatting)
 
 	// IntelliJ Platform Gradle Plugin Dependencies Extension - read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html
 	intellijPlatform {
@@ -185,33 +176,11 @@ changelog {
 	groups = listOf("Added", "Changed", "Deprecated", "Removed", "Fixed", "Security")
 }
 
-// Configure detekt plugin.
-// Read more: https://detekt.github.io/detekt/kotlindsl.html
-detekt {
-	config.setFrom("./detekt-config.yml")
-	buildUponDefaultConfig = true
-}
-
 checkstyle {
 	toolVersion = "10.3.3"
 }
 
 tasks {
-	withType<Detekt> {
-		jvmTarget = "$jdkVersion"
-		reports {
-			// Enable/Disable XML report (default: true)
-			xml.required = false
-			xml.outputLocation = file("build/reports/detekt.xml")
-			// Enable/Disable HTML report (default: true)
-			html.required = true
-			html.outputLocation = file("build/reports/detekt.html")
-			// Enable/Disable TXT report (default: true)
-			txt.required = false
-			txt.outputLocation = file("build/reports/detekt.txt")
-		}
-	}
-
 	withType<Checkstyle>().configureEach {
 		configFile = file("config/checkstyle/checkstyle.xml")
 	}
