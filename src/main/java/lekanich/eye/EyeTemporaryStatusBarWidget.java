@@ -1,8 +1,5 @@
 package lekanich.eye;
 
-import java.awt.event.MouseEvent;
-import java.util.Optional;
-import javax.swing.Icon;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.wm.StatusBar;
@@ -14,10 +11,15 @@ import icons.EyeHelpIcons;
 import icons.EyeHelpIcons.EyeType;
 import lekanich.eye.listener.EyeHelpSingleton;
 import lekanich.eye.listener.EyeHelpStatusEvents;
+import lekanich.eye.listener.EyeHelpStatusEvents.Status;
 import lekanich.eye.settings.PluginSettings;
 import org.jetbrains.annotations.Nls;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import javax.swing.*;
+import java.awt.event.MouseEvent;
+import java.util.Optional;
 
 
 /**
@@ -47,10 +49,10 @@ public class EyeTemporaryStatusBarWidget
 	}
 
 	@Override
-	public void statusChanged(@NotNull final EyeHelpStatusEvents.Status status) {
-		if (status == EyeHelpStatusEvents.Status.ACTIVE) {
+	public void statusChanged(@NotNull final Status status) {
+		if (status == Status.ACTIVE) {
 			PluginSettings.TemporaryDisableEyeHelpSetting.reactivate();
-		} else if (status == EyeHelpStatusEvents.Status.TEMPORARY_DISABLED) {
+		} else if (status == Status.TEMPORARY_DISABLED) {
 			PluginSettings.TemporaryDisableEyeHelpSetting.deactivateEyeHelp();
 		}
 		// ICON_CHANGE, IDLE, USER_BACK (just refresh)
