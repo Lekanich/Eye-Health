@@ -126,11 +126,14 @@ public class EyeHelpDialog extends DialogWrapper {
             ourInstance.dispose();
         }
 
+        // only show() books the next break, so book it here when nothing is shown
         if (w == null) {
+            EyeHelpEvents.publishNextRestEvent();
             return;
         }
 
         if (PluginSettings.isDisabled()) {
+            EyeHelpEvents.publishNextRestEvent();
             return;
         }
 
