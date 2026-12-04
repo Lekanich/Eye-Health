@@ -117,6 +117,7 @@ public class PluginSettingsPage implements SearchableConfigurable {
 		}
 
 		final boolean turnedOn = !state.isEnable() && enablePluginCheckBox.isSelected();
+		final boolean workTimeChanged = state.getDurationWorkBeforeBreak() != TimeUnit.MINUTES.toSeconds(workMinutes);
 
 		if (state.getEyeType() != iconComboBox.getSelectedItem()) {
 			// notify about widget icon change
@@ -141,7 +142,7 @@ public class PluginSettingsPage implements SearchableConfigurable {
 			state.setLunchTimeInMinutes(ExerciseTuple.toMinute((LocalTime) lunchTime));
 		}
 
-		if (turnedOn) {
+		if (turnedOn || workTimeChanged) {
 			// state is saved already, so the timer starts with the new durations
 			EyeHelpEvents.publishNextRestEvent();
 		}
