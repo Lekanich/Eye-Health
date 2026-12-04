@@ -16,7 +16,7 @@ import com.intellij.openapi.components.Storage;
 import com.intellij.util.xmlb.XmlSerializerUtil;
 import icons.EyeHelpIcons.EyeType;
 import lekanich.DeveloperUtil;
-import lekanich.eye.ui.EyeHelpDialog;
+import lekanich.eye.listener.EyeHelpEvents;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -161,7 +161,7 @@ public class PluginSettings implements PersistentStateComponent<PluginSettings.P
 			PropertiesComponent.getInstance()
 					.setValue(STOP_UNTIL_THE_END_OF_THE_DAY, null);
 
-			EyeHelpDialog.publishNextRestEvent();
+			EyeHelpEvents.publishNextRestEvent();
 		}
 
 		public static void deactivateEyeHelp() {
@@ -172,7 +172,7 @@ public class PluginSettings implements PersistentStateComponent<PluginSettings.P
 					.setValue(STOP_UNTIL_THE_END_OF_THE_DAY, String.valueOf(untilTimeUTC));
 
 			// invoke eye help after the midnight
-			EyeHelpDialog.publishNextRestEventWithDelay(untilTimeUTC - nowSeconds());
+			EyeHelpEvents.publishNextRestEventWithDelay(untilTimeUTC - nowSeconds());
 		}
 
 		private static long calcMidnightTodaySeconds() {

@@ -9,7 +9,7 @@ import icons.EyeHelpIcons.EyeType;
 import lekanich.eye.EyeBundle;
 import lekanich.eye.listener.EyeHelpStatusListener;
 import lekanich.eye.logic.ExerciseTuple;
-import lekanich.eye.ui.EyeHelpDialog;
+import lekanich.eye.listener.EyeHelpEvents;
 import org.jetbrains.annotations.Nls;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -146,7 +146,7 @@ public class PluginSettingsPage implements SearchableConfigurable {
 
 		if (turnedOn) {
 			// state is saved already, so the timer starts with the new durations
-			EyeHelpDialog.publishNextRestEvent();
+			EyeHelpEvents.publishNextRestEvent();
 		}
 
 		changeStatus();

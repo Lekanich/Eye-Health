@@ -2,7 +2,6 @@ package lekanich.eye.listener;
 
 import com.intellij.openapi.application.ApplicationManager;
 import lekanich.eye.settings.PluginSettings;
-import lekanich.eye.ui.EyeHelpDialog;
 
 import java.awt.*;
 import java.awt.event.AWTEventListener;
@@ -27,7 +26,7 @@ public class IdleListener implements AWTEventListener {
 			publish(EyeHelpStatusListener.Status.USER_BACK);
 
 			// the user is back: the break was skipped, so start the countdown again
-			EyeHelpDialog.publishNextRestEvent();
+			EyeHelpEvents.publishNextRestEvent();
 		}
 	}
 

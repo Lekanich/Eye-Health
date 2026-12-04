@@ -14,10 +14,9 @@ import com.intellij.openapi.wm.WindowManager;
 import com.intellij.openapi.wm.ex.WindowManagerEx;
 import java.awt.Window;
 import java.util.Optional;
-import java.util.function.ToLongFunction;
 import java.util.stream.Stream;
 import lekanich.eye.EyeBundle;
-import lekanich.eye.listener.EyeHelpListener;
+import lekanich.eye.listener.EyeHelpEvents;
 import lekanich.eye.listener.EyeHelpSingleton;
 import lekanich.eye.listener.EyeHelpStatusListener;
 import lekanich.eye.logic.ExerciseTuple;
@@ -64,9 +63,9 @@ public class EyeHelpDialog extends DialogWrapper {
         final PluginSettings.PluginAppState state = PluginSettings.getInstance().getState();
         if (state.isPostpone()) {
             // the next break comes after the postpone time, not after the full work time
-            publishRestEventIn(state.getDurationPostpone());
+            EyeHelpEvents.publishRestEventIn(state.getDurationPostpone());
         } else {
-            publishNextRestEvent();
+            EyeHelpEvents.publishNextRestEvent();
         }
 
         close(CANCEL_EXIT_CODE);
@@ -76,7 +75,7 @@ public class EyeHelpDialog extends DialogWrapper {
      * The countdown is over: the break is done, so the next one comes after the full work time.
      */
     public void finishBreak() {
-        publishNextRestEvent();
+        EyeHelpEvents.publishNextRestEvent();
 
         close(CANCEL_EXIT_CODE);
     }
@@ -151,40 +150,6 @@ public class EyeHelpDialog extends DialogWrapper {
             ourInstance.dispose();
             ourInstance = null;
         }
-    }
-
-    public static void publishNextRestEvent() {
-        publishNextRestEventWithDelay(0);
-    }
-
-    public static void publishNextRestEventWithDelay(final long delayInSeconds) {
-        publishRestEvent(state -> state.getDurationWorkBeforeBreak() + delayInSeconds);
-    }
-
-    /**
-     * Schedule the next break after the exact time, without the work time.
-     */
-    public static void publishRestEventIn(final long delayInSeconds) {
-        publishRestEvent(state -> delayInSeconds);
-    }
-
-    private static void publishRestEvent(final ToLongFunction<PluginSettings.PluginAppState> delayInSeconds) {
-        // if disabled start at application start
-        final PluginSettings instance = PluginSettings.getInstance();
-        if (instance == null) {
-            log.warn("Cannot get state component, Thread: " + Thread.currentThread());
-            return;
-        }
-
-        final PluginSettings.PluginAppState state = instance.getState();
-        // check if it is disabled
-        if (!state.isEnable()) {
-            return;
-        }
-
-        ApplicationManager.getApplication().getMessageBus()
-                .syncPublisher(EyeHelpListener.EYE_HELP_TOPIC)
-                .scheduleEyeHelp(delayInSeconds.applyAsLong(state));
     }
 
     @Override

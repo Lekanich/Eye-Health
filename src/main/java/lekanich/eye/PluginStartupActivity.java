@@ -9,9 +9,8 @@ import kotlin.Unit;
 import kotlin.coroutines.Continuation;
 import lekanich.eye.exercise.ExerciseKeeper;
 import lekanich.eye.exercise.EyeExercise;
-import lekanich.eye.listener.EyeHelpListener;
+import lekanich.eye.listener.EyeHelpEvents;
 import lekanich.eye.listener.EyeHelpSingleton;
-import lekanich.eye.ui.EyeHelpDialog;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,13 +36,12 @@ public class PluginStartupActivity implements ProjectActivity {
 		}
 
 		// register topic and subscribe listener to do payload
-		ApplicationManager.getApplication().getMessageBus().connect()
-				.subscribe(EyeHelpListener.EYE_HELP_TOPIC, EyeHelpSingleton.getInstance());
+		EyeHelpEvents.subscribe(EyeHelpSingleton.getInstance());
 
 		// load list of exercises
 		EyeHelpSingleton.getInstance().setExercises(new ExerciseKeeper(EyeExercise.findExercises()));
 
-		EyeHelpDialog.publishNextRestEvent();
+		EyeHelpEvents.publishNextRestEvent();
 		return null;
 	}
 }

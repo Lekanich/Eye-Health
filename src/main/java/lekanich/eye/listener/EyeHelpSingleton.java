@@ -20,7 +20,7 @@ import org.jetbrains.annotations.NotNull;
  * @author Lekanich
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class EyeHelpSingleton implements EyeHelpListener {
+public class EyeHelpSingleton implements EyeHelpEvents.Listener {
 	private static final long EVENT_MASK = AWTEvent.MOUSE_EVENT_MASK
 			| AWTEvent.MOUSE_MOTION_EVENT_MASK
 			| AWTEvent.MOUSE_WHEEL_EVENT_MASK
