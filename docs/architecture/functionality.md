@@ -100,7 +100,7 @@ The user can stop the breaks until midnight. Two methods exist:
 The plugin then does these steps:
 
 1. It saves the end of the day in the property `stopUntilTheTime`.
-2. It schedules the next break after midnight.
+2. It schedules the next break one work period after midnight.
 3. It changes the icon to `EYE_OFF`.
 
 The user can click the icon again to enable the breaks.

@@ -33,7 +33,7 @@ All source files are in `src/main/java`.
 | `icons.EyeHelpIcons` | Load the SVG icons. Define the `EyeType` icon themes. |
 | `lekanich.DeveloperUtil` | Read the `eye.debug.run` system property. |
 | `lekanich.eye.EyeBundle` | Give access to the text in `messages/EyeBundle.properties`. |
-| `lekanich.eye.PluginStartupActivity` | Start the plugin. Run one time for each application. Handle the `ACTIVE` and `TEMPORARY_DISABLED` status events. |
+| `lekanich.eye.PluginStartupActivity` | Start the plugin. Run one time for each application. |
 | `lekanich.eye.EyeHelpTemporaryStatusBarWidgetFactory` | Create the status bar widget. |
 | `lekanich.eye.EyeTemporaryStatusBarWidget` | Show the eye icon. Handle the click. Refresh on each status event. |
 | `lekanich.eye.action` | Two actions: enable the plugin, and disable it until the end of the day. |
@@ -69,7 +69,7 @@ Each topic has one helper class. Use the helper class and not the topic.
 | Topic | Helper class | Subscriber | Purpose |
 |---|---|---|---|
 | Break | `EyeHelpEvents` | `EyeHelpSingleton` | Schedule the next break. |
-| Status | `EyeHelpStatusEvents` | `PluginStartupActivity` (one listener), status bar widgets | The listener changes the disable state. The widgets refresh the icon. |
+| Status | `EyeHelpStatusEvents` | `EyeHelpSingleton` (one listener), status bar widgets | The listener changes the disable state. The widgets refresh the icon. The listener starts at the first widget install or at start-up. |
 
 The status topic has five values:
 `ACTIVE`, `TEMPORARY_DISABLED`, `ICON_CHANGE`, `IDLE` and `USER_BACK`.

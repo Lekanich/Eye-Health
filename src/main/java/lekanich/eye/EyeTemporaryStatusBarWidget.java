@@ -45,18 +45,16 @@ public class EyeTemporaryStatusBarWidget
 		this.statusBar = statusBar;
 		statusBar.updateWidget(ID());
 
+		// a click can come before the start-up activity ends, so subscribe the state handler here too
+		EyeHelpSingleton.subscribeToStatus();
 		EyeHelpStatusEvents.subscribe(this, this);
 	}
 
 	@Override
 	public void statusChanged(@NotNull final Status status) {
-		// the state changes are handled once in PluginStartupActivity, the widget only refreshes
-		update();
-	}
-
-	private void update() {
+		// the state changes are handled once in EyeHelpSingleton, the widget only refreshes
 		EdtExecutorService.getInstance()
-				.execute(() -> Optional.ofNullable(statusBar).ifPresent(bar -> bar.updateWidget(ID())));
+			.execute(() -> Optional.ofNullable(statusBar).ifPresent(bar -> bar.updateWidget(ID())));
 	}
 
 	@Override

@@ -6,6 +6,7 @@ import java.awt.Toolkit;
 import java.util.Collections;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import lekanich.eye.exercise.ExerciseKeeper;
 import lekanich.eye.settings.PluginSettings;
@@ -35,8 +36,28 @@ public class EyeHelpSingleton implements EyeHelpEvents.Listener {
 		Toolkit.getDefaultToolkit().addAWTEventListener(IDLE_LISTENER, EVENT_MASK);
 	}
 
+	private static final AtomicBoolean STATUS_SUBSCRIBED = new AtomicBoolean(false);
+
 	private final AtomicReference<ScheduledFuture<?>> future = new AtomicReference<>(null);
 	private final AtomicReference<ExerciseKeeper> exercises = new AtomicReference<>(new ExerciseKeeper(Collections.emptyList()));
+
+	/**
+	 * Handle the status changes once for the whole application, not once for each project frame widget.
+	 * Safe to call many times.
+	 */
+	public static void subscribeToStatus() {
+		if (STATUS_SUBSCRIBED.compareAndSet(false, true)) {
+			EyeHelpStatusEvents.subscribe(PluginSettings.getInstance(), EyeHelpSingleton::onStatus);
+		}
+	}
+
+	private static void onStatus(final EyeHelpStatusEvents.Status status) {
+		if (status == EyeHelpStatusEvents.Status.ACTIVE) {
+			PluginSettings.TemporaryDisableEyeHelpSetting.reactivate();
+		} else if (status == EyeHelpStatusEvents.Status.TEMPORARY_DISABLED) {
+			PluginSettings.TemporaryDisableEyeHelpSetting.deactivateEyeHelp();
+		}
+	}
 
 	public static boolean isIdle() {
 		return IDLE_LISTENER.isIdle();
