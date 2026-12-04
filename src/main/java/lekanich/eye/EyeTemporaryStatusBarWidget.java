@@ -44,7 +44,7 @@ public class EyeTemporaryStatusBarWidget
 		statusBar.updateWidget(ID());
 
 		ApplicationManager.getApplication().getMessageBus()
-				.connect()
+				.connect(this)
 				.subscribe(EyeHelpStatusListener.EYE_HELP_STATUS_TOPIC, this);
 	}
 

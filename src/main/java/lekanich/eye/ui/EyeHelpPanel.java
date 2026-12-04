@@ -29,9 +29,9 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import lekanich.eye.EyeBundle;
 import lekanich.eye.exercise.ExerciseKeeper;
 import lekanich.eye.logic.ExerciseTuple;
@@ -142,17 +142,17 @@ public class EyeHelpPanel extends JBPanel<EyeHelpPanel> implements Disposable {
 			return;
 		}
 
-		// should be stopped if dialog is not visible
-		final ScheduledExecutorService service = Executors.newScheduledThreadPool(1);
-		service.scheduleAtFixedRate(() -> {
+		// runs on EDT; the future is cancelled when the dialog (and so this panel) is disposed
+		final AtomicReference<ScheduledFuture<?>> task = new AtomicReference<>();
+		task.set(EdtExecutorService.getScheduledExecutorInstance().scheduleWithFixedDelay(() -> {
 			if (!clockPanel.tick()) {
 				// close dialog after counter is down
-				EdtExecutorService.getInstance().execute(dialog::doCancelAction);
-				service.shutdown();
+				task.get().cancel(false);
+				dialog.doCancelAction();
 			}
-		}, 0, 1, TimeUnit.SECONDS);
+		}, 0, 1, TimeUnit.SECONDS));
 
-		Disposer.register(this, service::shutdown);
+		Disposer.register(this, () -> task.get().cancel(false));
 	}
 
 	public void closeParent(final Integer keyCode) {

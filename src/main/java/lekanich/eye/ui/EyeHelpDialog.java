@@ -42,8 +42,8 @@ public class EyeHelpDialog extends DialogWrapper {
         this.show = parent.isActive() || PluginSettings.isActiveWhenMinimized();
         log.info("Window '" + parent.getName() + "' is " + this.show);
         this.centralPanel = new EyeHelpPanel(this, EyeHelpSingleton.getInstance().getExercises());
-        Optional.ofNullable(PluginSettings.getInstance())
-                .ifPresent(it -> Disposer.register(it, centralPanel));
+        // closing the dialog disposes the panel and stops its countdown
+        Disposer.register(getDisposable(), centralPanel);
         setCancelButtonText(EyeBundle.message("eye.dialog.later.button.txt"));
         init();
     }

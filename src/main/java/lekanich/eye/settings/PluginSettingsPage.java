@@ -121,9 +121,7 @@ public class PluginSettingsPage implements SearchableConfigurable {
 	public void apply() throws ConfigurationException {
 		final PluginSettings.PluginAppState state = settings.getState();
 
-		if (state.isEnable() != enablePluginCheckBox.isSelected()) {
-			notifyAboutTurnOn();
-		}
+		final boolean turnedOn = !state.isEnable() && enablePluginCheckBox.isSelected();
 
 		if (state.getEyeType() != iconComboBox.getSelectedItem()) {
 			// notify about widget icon change
@@ -154,11 +152,12 @@ public class PluginSettingsPage implements SearchableConfigurable {
 			state.setLunchTimeInMinutes(ExerciseTuple.toMinute((LocalTime) lunchTime));
 		}
 
-		changeStatus();
-	}
+		if (turnedOn) {
+			// state is saved already, so the timer starts with the new durations
+			EyeHelpDialog.publishNextRestEvent();
+		}
 
-	private void notifyAboutTurnOn() {
-		EyeHelpDialog.publishNextRestEvent();
+		changeStatus();
 	}
 
 	@Override
