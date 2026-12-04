@@ -58,6 +58,8 @@ public class EyeHelpPanel extends JBPanel<EyeHelpPanel> implements Disposable {
 			this.counterLabel = new JBLabel(UIUtil.ComponentStyle.LARGE);
 			this.counterLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 			this.counterLabel.setBorder(JBUI.Borders.empty(0, 4, 20, 4));
+			// fill it before the dialog is packed: an empty label grows on the first tick and the window jumps
+			this.counterLabel.setText(String.valueOf(secondsToRest));
 			add(counterLabel, BorderLayout.CENTER);
 		}
 
