@@ -3,9 +3,8 @@ package lekanich.eye.action;
 import com.intellij.openapi.actionSystem.ActionUpdateThread;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
-import com.intellij.openapi.application.ApplicationManager;
 import org.jetbrains.annotations.NotNull;
-import lekanich.eye.listener.EyeHelpStatusListener;
+import lekanich.eye.listener.EyeHelpStatusEvents;
 import lekanich.eye.settings.PluginSettings;
 
 
@@ -17,9 +16,7 @@ public class DisableTemporaryEyeHelpAction extends AnAction {
 	@Override
 	public void actionPerformed(@NotNull final AnActionEvent e) {
 		// notify about temporary disabling
-		ApplicationManager.getApplication().getMessageBus()
-				.syncPublisher(EyeHelpStatusListener.EYE_HELP_STATUS_TOPIC)
-				.statusChanged(EyeHelpStatusListener.Status.TEMPORARY_DISABLED);
+		EyeHelpStatusEvents.publishTemporaryDisabled();
 	}
 
 	@Override

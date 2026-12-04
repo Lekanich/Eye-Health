@@ -3,7 +3,6 @@ package lekanich.eye;
 import java.awt.event.MouseEvent;
 import java.util.Optional;
 import javax.swing.Icon;
-import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.wm.StatusBar;
@@ -14,7 +13,7 @@ import com.intellij.util.concurrency.EdtExecutorService;
 import icons.EyeHelpIcons;
 import icons.EyeHelpIcons.EyeType;
 import lekanich.eye.listener.EyeHelpSingleton;
-import lekanich.eye.listener.EyeHelpStatusListener;
+import lekanich.eye.listener.EyeHelpStatusEvents;
 import lekanich.eye.settings.PluginSettings;
 import org.jetbrains.annotations.Nls;
 import org.jetbrains.annotations.NotNull;
@@ -25,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
  * @author Lekanich
  */
 public class EyeTemporaryStatusBarWidget
-		implements StatusBarWidget, StatusBarWidget.Multiframe, StatusBarWidget.IconPresentation, EyeHelpStatusListener {
+		implements StatusBarWidget, StatusBarWidget.Multiframe, StatusBarWidget.IconPresentation, EyeHelpStatusEvents.Listener {
 	public static final String WIDGET_ID = "EyeHelpTemporaryDisable";
 	private StatusBar statusBar;
 
@@ -44,16 +43,14 @@ public class EyeTemporaryStatusBarWidget
 		this.statusBar = statusBar;
 		statusBar.updateWidget(ID());
 
-		ApplicationManager.getApplication().getMessageBus()
-				.connect(this)
-				.subscribe(EyeHelpStatusListener.EYE_HELP_STATUS_TOPIC, this);
+		EyeHelpStatusEvents.subscribe(this, this);
 	}
 
 	@Override
-	public void statusChanged(final Status status) {
-		if (status == Status.ACTIVE) {
+	public void statusChanged(@NotNull final EyeHelpStatusEvents.Status status) {
+		if (status == EyeHelpStatusEvents.Status.ACTIVE) {
 			PluginSettings.TemporaryDisableEyeHelpSetting.reactivate();
-		} else if (status == Status.TEMPORARY_DISABLED) {
+		} else if (status == EyeHelpStatusEvents.Status.TEMPORARY_DISABLED) {
 			PluginSettings.TemporaryDisableEyeHelpSetting.deactivateEyeHelp();
 		}
 		// ICON_CHANGE, IDLE, USER_BACK (just refresh)
@@ -86,12 +83,10 @@ public class EyeTemporaryStatusBarWidget
 		return mouseEvent -> {
 			try {
 				// notify about temporary disabling
-				EyeHelpStatusListener publisher = ApplicationManager.getApplication().getMessageBus()
-						.syncPublisher(EyeHelpStatusListener.EYE_HELP_STATUS_TOPIC);
 				if (PluginSettings.TemporaryDisableEyeHelpSetting.isTemporaryDisabled()) {
-					publisher.statusChanged(Status.ACTIVE);
+					EyeHelpStatusEvents.publishActive();
 				} else {
-					publisher.statusChanged(Status.TEMPORARY_DISABLED);
+					EyeHelpStatusEvents.publishTemporaryDisabled();
 				}
 			} catch (Exception e) {
 				Messages.showMessageDialog(getProject(), e.getMessage(), UIBundle.message("error.dialog.title"), Messages.getErrorIcon());

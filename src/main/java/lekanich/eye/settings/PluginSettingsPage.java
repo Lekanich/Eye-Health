@@ -1,13 +1,12 @@
 package lekanich.eye.settings;
 
-import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.options.ConfigurationException;
 import com.intellij.openapi.options.SearchableConfigurable;
 import com.intellij.ui.JBColor;
 import icons.EyeHelpIcons;
 import icons.EyeHelpIcons.EyeType;
 import lekanich.eye.EyeBundle;
-import lekanich.eye.listener.EyeHelpStatusListener;
+import lekanich.eye.listener.EyeHelpStatusEvents;
 import lekanich.eye.logic.ExerciseTuple;
 import lekanich.eye.listener.EyeHelpEvents;
 import org.jetbrains.annotations.Nls;
@@ -121,9 +120,7 @@ public class PluginSettingsPage implements SearchableConfigurable {
 
 		if (state.getEyeType() != iconComboBox.getSelectedItem()) {
 			// notify about widget icon change
-			ApplicationManager.getApplication().getMessageBus()
-				.syncPublisher(EyeHelpStatusListener.EYE_HELP_STATUS_TOPIC)
-				.statusChanged(EyeHelpStatusListener.Status.ICON_CHANGE);
+			EyeHelpStatusEvents.publishIconChange();
 		}
 
 		state.setEyeType((EyeType) iconComboBox.getSelectedItem());

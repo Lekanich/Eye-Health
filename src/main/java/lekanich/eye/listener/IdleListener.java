@@ -1,6 +1,5 @@
 package lekanich.eye.listener;
 
-import com.intellij.openapi.application.ApplicationManager;
 import lekanich.eye.settings.PluginSettings;
 
 import java.awt.*;
@@ -23,7 +22,7 @@ public class IdleListener implements AWTEventListener {
 		lastEventTime = System.currentTimeMillis();
 		if (idle) {
 			idle = false;
-			publish(EyeHelpStatusListener.Status.USER_BACK);
+			EyeHelpStatusEvents.publishUserBack();
 
 			// the user is back: the break was skipped, so start the countdown again
 			EyeHelpEvents.publishNextRestEvent();
@@ -42,19 +41,12 @@ public class IdleListener implements AWTEventListener {
 		final long duration = System.currentTimeMillis() - lastEventTime;
 		idle = duration > idleTimeMs;
 		if (idle) {
-			publish(EyeHelpStatusListener.Status.IDLE);
+			EyeHelpStatusEvents.publishIdle();
 		}
 		return idle;
 	}
 
 	public boolean isIdle() {
 		return idle;
-	}
-
-	private static void publish(final EyeHelpStatusListener.Status status) {
-		// the widget refreshes its icon
-		ApplicationManager.getApplication().getMessageBus()
-				.syncPublisher(EyeHelpStatusListener.EYE_HELP_STATUS_TOPIC)
-				.statusChanged(status);
 	}
 }
