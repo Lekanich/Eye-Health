@@ -25,8 +25,6 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.event.KeyEvent;
-import java.awt.event.KeyListener;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.concurrent.ScheduledFuture;
@@ -36,9 +34,6 @@ import lekanich.eye.EyeBundle;
 import lekanich.eye.exercise.ExerciseKeeper;
 import lekanich.eye.logic.ExerciseTuple;
 import org.jetbrains.annotations.NotNull;
-
-import static java.beans.EventHandler.create;
-
 
 /**
  * @author Lekanich
@@ -79,10 +74,6 @@ public class EyeHelpPanel extends JBPanel<EyeHelpPanel> implements Disposable {
 			} else {
 				return false;
 			}
-		}
-
-		public boolean isUp() {
-			return secondsToRest > 0;
 		}
 	}
 
@@ -128,8 +119,6 @@ public class EyeHelpPanel extends JBPanel<EyeHelpPanel> implements Disposable {
 				GridBagConstraints.SOUTH, GridBagConstraints.NONE,
 				JBUI.insets(10), 0, 0));
 
-		dialog.addKeyListener(create(KeyListener.class, this, "closeParent", "keyCode", "keyPressed"));
-
 		startRefreshSeconds();
 	}
 
@@ -144,10 +133,6 @@ public class EyeHelpPanel extends JBPanel<EyeHelpPanel> implements Disposable {
 
 
 	private void startRefreshSeconds() {
-		if (!clockPanel.isUp()) {
-			return;
-		}
-
 		// runs on EDT; the future is cancelled when the dialog (and so this panel) is disposed
 		final AtomicReference<ScheduledFuture<?>> task = new AtomicReference<>();
 		task.set(EdtExecutorService.getScheduledExecutorInstance().scheduleWithFixedDelay(() -> {
@@ -159,12 +144,6 @@ public class EyeHelpPanel extends JBPanel<EyeHelpPanel> implements Disposable {
 		}, 0, 1, TimeUnit.SECONDS));
 
 		Disposer.register(this, () -> task.get().cancel(false));
-	}
-
-	public void closeParent(final Integer keyCode) {
-		if (KeyEvent.VK_ESCAPE == keyCode) {
-			dialog.doCancelAction();
-		}
 	}
 
 	/**

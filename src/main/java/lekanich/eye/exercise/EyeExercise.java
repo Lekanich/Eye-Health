@@ -1,12 +1,8 @@
 package lekanich.eye.exercise;
 
-import com.intellij.openapi.application.ReadAction;
 import com.intellij.openapi.diagnostic.Logger;
-import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.util.ResourceUtil;
 import com.intellij.util.io.URLUtil;
-import com.intellij.util.xmlb.annotations.Attribute;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
@@ -27,7 +23,6 @@ public class EyeExercise {
 
 	private static final String MAIN_FOLDER = "/exercises";
 
-	@Attribute("file")
 	private final String fileName;
 
 	private volatile String cache = null;
@@ -68,7 +63,7 @@ public class EyeExercise {
 				return cache;
 			}
 
-			final String loaded = ReadAction.compute(this::loadExerciseText);
+			final String loaded = loadExerciseText();
 			final String dummyMessage = "Please report this to plugin provider";
 			if (loaded == null) {
 				log.warn("Exercise text for '" + fileName + "' is not found. " + dummyMessage);
@@ -82,16 +77,8 @@ public class EyeExercise {
 
 	private String loadExerciseText() {
 		try {
-			final File file = new File(fileName);
-			if (file.isAbsolute() && file.exists()) {
-				return FileUtil.loadFile(file);
-			} else {
-				final InputStream stream = ResourceUtil.getResourceAsStream(getClass().getClassLoader(), MAIN_FOLDER, fileName);
-				if (stream == null) {
-					return null;
-				}
-				return ResourceUtil.loadText(stream);
-			}
+			final InputStream stream = ResourceUtil.getResourceAsStream(getClass().getClassLoader(), MAIN_FOLDER, fileName);
+			return stream == null ? null : ResourceUtil.loadText(stream);
 		} catch (IOException e) {
 			log.error("Error loading exercise text from " + fileName, e);
 			return null;

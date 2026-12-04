@@ -141,16 +141,4 @@ public class EyeHelpDialog extends DialogWrapper {
         ourInstance = new EyeHelpDialog(w);
         ourInstance.show();
     }
-
-    public static void hideForProject() {
-        if (ourInstance != null) {
-            ourInstance.dispose();
-            ourInstance = null;
-        }
-    }
-
-    @Override
-    protected void dispose() {
-        super.dispose();
-    }
 }
