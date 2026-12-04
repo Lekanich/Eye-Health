@@ -112,7 +112,7 @@ public class PluginSettingsPage implements SearchableConfigurable {
 		final long durationBreak = parsePositive(durationOfRestTextField);
 		final long workMinutes = parsePositive(durationBetweenRestTextField);
 		final long idleMinutes = parsePositive(idleTextField);
-		final long durationPostpone = parseNotNegative(durationPostponeTextField);
+		final long durationPostpone = parsePositive(durationPostponeTextField);
 		if (idleMinutes >= workMinutes) {
 			throw new ConfigurationException(EyeBundle.message("eye.settings.config.error.idle"), EyeBundle.message("eye.settings.config.error.duration"));
 		}

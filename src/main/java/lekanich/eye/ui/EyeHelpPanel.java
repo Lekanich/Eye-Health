@@ -154,7 +154,7 @@ public class EyeHelpPanel extends JBPanel<EyeHelpPanel> implements Disposable {
 			if (!clockPanel.tick()) {
 				// close dialog after counter is down
 				task.get().cancel(false);
-				dialog.doCancelAction();
+				dialog.finishBreak();
 			}
 		}, 0, 1, TimeUnit.SECONDS));
 

@@ -7,6 +7,7 @@
 ### Added
 
 - Show the "off" status bar icon while you are idle. The icon comes back when you move the mouse or press a key.
+- Add "Postpone" to the break dialog. It replaces the "Ask Later" button. The button, ESC and the close of the window postpone the next break by "Duration to postpone" (in seconds). The setting "Allow postpone" turns it on. When it is off, the button reads "Close" and the next break comes after the full work time.
 
 ### Changed
 

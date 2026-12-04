@@ -14,6 +14,7 @@ import com.intellij.openapi.wm.WindowManager;
 import com.intellij.openapi.wm.ex.WindowManagerEx;
 import java.awt.Window;
 import java.util.Optional;
+import java.util.function.ToLongFunction;
 import java.util.stream.Stream;
 import lekanich.eye.EyeBundle;
 import lekanich.eye.listener.EyeHelpListener;
@@ -45,7 +46,8 @@ public class EyeHelpDialog extends DialogWrapper {
         this.centralPanel = new EyeHelpPanel(this, EyeHelpSingleton.getInstance().getExercises());
         // closing the dialog disposes the panel and stops its countdown
         Disposer.register(getDisposable(), centralPanel);
-        setCancelButtonText(EyeBundle.message("eye.dialog.later.button.txt"));
+        final boolean postpone = PluginSettings.getInstance().getState().isPostpone();
+        setCancelButtonText(EyeBundle.message(postpone ? "eye.dialog.postpone.button.txt" : "eye.dialog.close.button.txt"));
         init();
     }
 
@@ -54,8 +56,26 @@ public class EyeHelpDialog extends DialogWrapper {
         return new Action[]{getCancelAction()};
     }
 
+    /**
+     * The button, ESC and the close of the window postpone the break.
+     */
     @Override
     public void doCancelAction() {
+        final PluginSettings.PluginAppState state = PluginSettings.getInstance().getState();
+        if (state.isPostpone()) {
+            // the next break comes after the postpone time, not after the full work time
+            publishRestEventIn(state.getDurationPostpone());
+        } else {
+            publishNextRestEvent();
+        }
+
+        close(CANCEL_EXIT_CODE);
+    }
+
+    /**
+     * The countdown is over: the break is done, so the next one comes after the full work time.
+     */
+    public void finishBreak() {
         publishNextRestEvent();
 
         close(CANCEL_EXIT_CODE);
@@ -138,6 +158,17 @@ public class EyeHelpDialog extends DialogWrapper {
     }
 
     public static void publishNextRestEventWithDelay(final long delayInSeconds) {
+        publishRestEvent(state -> state.getDurationWorkBeforeBreak() + delayInSeconds);
+    }
+
+    /**
+     * Schedule the next break after the exact time, without the work time.
+     */
+    public static void publishRestEventIn(final long delayInSeconds) {
+        publishRestEvent(state -> delayInSeconds);
+    }
+
+    private static void publishRestEvent(final ToLongFunction<PluginSettings.PluginAppState> delayInSeconds) {
         // if disabled start at application start
         final PluginSettings instance = PluginSettings.getInstance();
         if (instance == null) {
@@ -153,7 +184,7 @@ public class EyeHelpDialog extends DialogWrapper {
 
         ApplicationManager.getApplication().getMessageBus()
                 .syncPublisher(EyeHelpListener.EYE_HELP_TOPIC)
-                .scheduleEyeHelp(state.getDurationWorkBeforeBreak() + delayInSeconds);
+                .scheduleEyeHelp(delayInSeconds.applyAsLong(state));
     }
 
     @Override
