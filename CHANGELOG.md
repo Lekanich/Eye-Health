@@ -14,6 +14,12 @@
 
 ### Fixed
 
+- Run the start-up activity once for the application, not for each open project.
+- Register the AWT idle listener once. Repeated registration ran the listener many times for each event.
+- Stop the break countdown when the break dialog closes.
+- Disconnect the status bar widget from the message bus when the widget is disposed.
+- Start the break timer after settings are saved. The timer uses the new durations.
+
 ### Security
 
 ## 2025.1.6 - 2026-02-14
