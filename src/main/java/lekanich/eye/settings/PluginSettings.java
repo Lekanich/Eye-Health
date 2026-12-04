@@ -155,8 +155,15 @@ public class PluginSettings implements PersistentStateComponent<PluginSettings.P
 			PropertiesComponent.getInstance()
 					.setValue(STOP_UNTIL_THE_END_OF_THE_DAY, String.valueOf(untilTimeUTC));
 
+			bookAfterMidnight();
+		}
+
+		/**
+		 * Book one break after the midnight and the work time. Call it when a break was due while "off for today" is active.
+		 */
+		public static void bookAfterMidnight() {
 			// invoke eye help after the midnight
-			EyeHelpEvents.publishNextRestEventWithDelay(untilTimeUTC - nowSeconds());
+			EyeHelpEvents.publishNextRestEventWithDelay(Math.max(0, getTimeToStopUntil() - nowSeconds()));
 		}
 
 		private static long calcMidnightTodaySeconds() {

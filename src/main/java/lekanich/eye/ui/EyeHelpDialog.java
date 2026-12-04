@@ -127,12 +127,16 @@ public class EyeHelpDialog extends DialogWrapper {
         }
 
         // only show() books the next break, so book it here when nothing is shown
-        if (w == null) {
-            EyeHelpEvents.publishNextRestEvent();
+        if (PluginSettings.isDisabled()) {
+            if (PluginSettings.TemporaryDisableEyeHelpSetting.isTemporaryDisabled()) {
+                // off for today: book once, after the midnight
+                PluginSettings.TemporaryDisableEyeHelpSetting.bookAfterMidnight();
+            }
+            // when the plugin is off in the settings, turning it on books the break
             return;
         }
 
-        if (PluginSettings.isDisabled()) {
+        if (w == null) {
             EyeHelpEvents.publishNextRestEvent();
             return;
         }
