@@ -19,21 +19,15 @@
 
 ### Fixed
 
-- Run the start-up activity once for the application, not for each open project.
-- Register the AWT idle listener once. Repeated registration ran the listener many times for each event.
-- Stop the break countdown when the break dialog closes.
-- Disconnect the status bar widget from the message bus when the widget is disposed.
-- Start the break timer after settings are saved. The timer uses the new durations.
-- Keep the idle state in memory. The idle check does not change "disable for today" any more, so that choice stays after an IDE restart.
+- Stop repeated breaks. Before, the plugin could start more than one break timer or idle listener after an update or when you opened several projects.
+- Use the new durations for the next break after you save settings.
+- Keep "disable for today" after an IDE restart. The idle check does not change this choice any more.
 - Check the settings when you press Apply. Duration of rest, duration between rest and idle time must be 1 or more. Idle time must be less than the duration between rest.
 - Use up the lunch exercise only when the dialog is shown. A hidden dialog does not use it up for the day.
 - Ignore blank lines in the exercise list. A missing or empty list now shows the fallback message.
-- Return early from the lunch time check when no lunch time is set.
 - Keep the breaks running after "off for today". Before, breaks could stop for good when you turned the plugin off and on in the settings.
-- Start a new break timer when you change "Duration between rest". Before, the old time stayed in use for the next break.
 - Show no lunch time as chosen on a new install. Before, the settings page always showed a change and saved 08:00 without your choice.
 - Show breaks when the IDE is minimized and "Show when minimized" is on, also when you work in another application. The idle check does not skip these breaks any more.
-- Stop the old break timer and the old idle listener when the plugin updates without an IDE restart.
 - Start the breaks again on the next day after "off for today", also when the computer sleeps through the night. The first activity after midnight starts the break timer.
 
 ### Security
