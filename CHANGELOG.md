@@ -6,6 +6,20 @@
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## 2026.3.0-alpha.1 - 2026-12-05
+
+### Added
+
 - Show the "off" status bar icon while you are idle. The icon comes back when you move the mouse or press a key.
 - Add "Postpone" to the break dialog. It replaces the "Ask Later" button. The button, ESC and the close of the window postpone the next break by "Duration to postpone" (in seconds). The setting "Allow postpone" turns it on. When it is off, the button reads "Close" and the next break comes after the full work time.
 
@@ -13,10 +27,6 @@
 
 - Show the "Postpone" button in the center at the bottom of the break dialog.
 - Show a new status bar icon when you clear "Enable" in Settings. The icon updates when you apply the setting.
-
-### Deprecated
-
-### Removed
 
 ### Fixed
 
@@ -31,8 +41,6 @@
 - Show no lunch time as chosen on a new install. Before, the settings page always showed a change and saved 08:00 without your choice.
 - Show breaks when the IDE is minimized and "Show when minimized" is on, also when you work in another application. The idle check does not skip these breaks any more.
 - Start the breaks again on the next day after "off for today", also when the computer sleeps through the night. The first activity after midnight starts the break timer.
-
-### Security
 
 ## 2025.1.6 - 2026-02-14
 
