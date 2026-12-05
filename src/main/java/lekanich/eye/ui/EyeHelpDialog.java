@@ -10,7 +10,6 @@ import com.intellij.openapi.wm.ex.WindowManagerEx;
 import lekanich.eye.EyeBundle;
 import lekanich.eye.listener.EyeHelpEvents;
 import lekanich.eye.listener.EyeHelpSingleton;
-import lekanich.eye.listener.EyeHelpStatusEvents;
 import lekanich.eye.logic.ExerciseTuple;
 import lekanich.eye.settings.EffectiveSettings;
 import lekanich.eye.settings.PluginSettings;
@@ -32,14 +31,11 @@ public class EyeHelpDialog extends DialogWrapper {
     private static final Logger log = Logger.getInstance(EyeHelpDialog.class);
     private static EyeHelpDialog ourInstance;
     private final EyeHelpPanel centralPanel;
-    private final boolean show;
 
     public EyeHelpDialog(@NotNull final Window parent) {
         super(parent, true);
         setModal(false);
         setTitle(EyeBundle.message("eye.dialog.title"));
-        this.show = parent.isActive() || PluginSettings.isActiveWhenMinimized();
-        log.info("Window '" + parent.getName() + "' is " + this.show);
         this.centralPanel = new EyeHelpPanel(this, EyeHelpSingleton.getInstance().getExercises());
         // closing the dialog disposes the panel and stops its countdown
         Disposer.register(getDisposable(), centralPanel);
@@ -92,16 +88,11 @@ public class EyeHelpDialog extends DialogWrapper {
 
     @Override
     public void show() {
-        // se widget to active since we back to show "exercise message"
-        EyeHelpStatusEvents.publishActive();
-
-        if (show) {
-            if (centralPanel.isLunch()) {
-                // the lunch exercise is used up only when the user can see it
-                ExerciseTuple.markLunchShown(PluginSettings.getInstance().getState());
-            }
-            super.show();
+        if (centralPanel.isLunch()) {
+            // the lunch exercise is used up only when the user can see it
+            ExerciseTuple.markLunchShown(PluginSettings.getInstance().getState());
         }
+        super.show();
     }
 
     @NonNls
@@ -137,6 +128,13 @@ public class EyeHelpDialog extends DialogWrapper {
         }
 
         if (w == null) {
+            EyeHelpEvents.publishNextRestEvent();
+            return;
+        }
+
+        if (!(w.isActive() || PluginSettings.isActiveWhenMinimized())) {
+            // nothing is shown, so book the next break here
+            log.info("Window '" + w.getName() + "' is not active, skip the break");
             EyeHelpEvents.publishNextRestEvent();
             return;
         }

@@ -19,6 +19,7 @@
 
 ### Fixed
 
+- Keep the next break on time when the IDE window is not active and "Show when minimized" is off. Before, the next break came one break duration late.
 - Stop repeated breaks. Before, the plugin could start more than one break timer or idle listener after an update or when you opened several projects.
 - Use the new durations for the next break after you save settings.
 - Keep "disable for today" after an IDE restart. The idle check does not change this choice any more.
