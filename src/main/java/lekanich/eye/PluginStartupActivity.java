@@ -36,6 +36,8 @@ public class PluginStartupActivity implements ProjectActivity {
 			return null;
 		}
 
+		EyeHelpSingleton.registerDisposal();
+
 		// register topic and subscribe listener to do payload
 		EyeHelpEvents.subscribe(EyeHelpSingleton.getInstance());
 

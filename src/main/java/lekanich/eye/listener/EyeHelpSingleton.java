@@ -37,17 +37,27 @@ public class EyeHelpSingleton implements EyeHelpEvents.Listener {
 	static {
 		// register once: a repeated registration makes the listener run many times for each event
 		Toolkit.getDefaultToolkit().addAWTEventListener(IDLE_LISTENER, EVENT_MASK);
-		// unload of the plugin: remove the listener and the scheduled break of the old version
-		Disposer.register(PluginSettings.getInstance(), () -> {
-			Toolkit.getDefaultToolkit().removeAWTEventListener(IDLE_LISTENER);
-			instance.cancelScheduled();
-		});
 	}
 
 	private static final AtomicBoolean STATUS_SUBSCRIBED = new AtomicBoolean(false);
+	private static final AtomicBoolean DISPOSAL_REGISTERED = new AtomicBoolean(false);
 
 	private final AtomicReference<ScheduledFuture<?>> future = new AtomicReference<>(null);
 	private final AtomicReference<ExerciseKeeper> exercises = new AtomicReference<>(new ExerciseKeeper(Collections.emptyList()));
+
+	/**
+	 * On unload of the plugin: remove the listener and the scheduled break of the old version.
+	 * It is not in the static initializer, because a class initializer must not request a service.
+	 * Safe to call many times.
+	 */
+	public static void registerDisposal() {
+		if (DISPOSAL_REGISTERED.compareAndSet(false, true)) {
+			Disposer.register(PluginSettings.getInstance(), () -> {
+				Toolkit.getDefaultToolkit().removeAWTEventListener(IDLE_LISTENER);
+				instance.cancelScheduled();
+			});
+		}
+	}
 
 	/**
 	 * Handle the status changes once for the whole application, not once for each project frame widget.
