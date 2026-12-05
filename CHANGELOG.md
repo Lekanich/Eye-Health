@@ -11,6 +11,7 @@
 
 ### Changed
 
+- Show the "Postpone" button in the center at the bottom of the break dialog.
 - Show a new status bar icon when you clear "Enable" in Settings. The icon updates when you apply the setting.
 
 ### Deprecated

@@ -7,6 +7,7 @@ import com.intellij.openapi.ui.DialogWrapper;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.wm.WindowManager;
 import com.intellij.openapi.wm.ex.WindowManagerEx;
+import com.intellij.util.ui.JBUI;
 import lekanich.eye.EyeBundle;
 import lekanich.eye.listener.EyeHelpEvents;
 import lekanich.eye.listener.EyeHelpSingleton;
@@ -47,6 +48,18 @@ public class EyeHelpDialog extends DialogWrapper {
     @Override
     protected Action @NotNull [] createActions() {
         return new Action[]{getCancelAction()};
+    }
+
+    @Nullable
+    @Override
+    protected JComponent createSouthPanel() {
+        // the only button sits in the center at the bottom
+        final JButton button = createJButtonForAction(getCancelAction());
+        final JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        // no gap above (the timer has its own), a gap below
+        panel.setBorder(JBUI.Borders.emptyBottom(12));
+        panel.add(button);
+        return panel;
     }
 
     /**
