@@ -11,13 +11,14 @@
 
 ### Changed
 
+- Show a new status bar icon when you clear "Enable" in Settings. The icon updates when you apply the setting.
+
 ### Deprecated
 
 ### Removed
 
 ### Fixed
 
-- Show a new status bar icon when you clear "Enable" in Settings. The icon updates when you apply the setting.
 - Run the start-up activity once for the application, not for each open project.
 - Register the AWT idle listener once. Repeated registration ran the listener many times for each event.
 - Stop the break countdown when the break dialog closes.
