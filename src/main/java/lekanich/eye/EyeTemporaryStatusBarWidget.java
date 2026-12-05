@@ -8,7 +8,6 @@ import com.intellij.ui.UIBundle;
 import com.intellij.util.Consumer;
 import com.intellij.util.concurrency.EdtExecutorService;
 import icons.EyeHelpIcons;
-import icons.EyeHelpIcons.EyeType;
 import lekanich.eye.listener.EyeHelpSingleton;
 import lekanich.eye.listener.EyeHelpStatusEvents;
 import lekanich.eye.listener.EyeHelpStatusEvents.Status;
@@ -27,7 +26,7 @@ import java.util.Optional;
  * @author Lekanich
  */
 public class EyeTemporaryStatusBarWidget
-		implements StatusBarWidget, StatusBarWidget.Multiframe, StatusBarWidget.IconPresentation, EyeHelpStatusEvents.Listener {
+	implements StatusBarWidget, StatusBarWidget.Multiframe, StatusBarWidget.IconPresentation, EyeHelpStatusEvents.Listener {
 	public static final String WIDGET_ID = "EyeHelpTemporaryDisable";
 	private StatusBar statusBar;
 
@@ -76,6 +75,11 @@ public class EyeTemporaryStatusBarWidget
 
 	@Override
 	public @Nullable Consumer<MouseEvent> getClickConsumer() {
+		if (!isEnabledInSettings()) {
+			// the button is inactive while the plugin is off in Settings
+			return null;
+		}
+
 		return mouseEvent -> {
 			try {
 				// notify about temporary disabling
@@ -92,19 +96,29 @@ public class EyeTemporaryStatusBarWidget
 
 	@Override
 	public @Nullable @Nls(capitalization = Nls.Capitalization.Sentence) String getTooltipText() {
+		if (!isEnabledInSettings()) {
+			return EyeBundle.message("eye.widget.disabled.in.settings");
+		}
+
 		return TemporaryDisableEyeHelpSetting.isTemporaryDisabled()
-				? EyeBundle.message("eye.widget.temporary.enable")
-				: EyeBundle.message("eye.widget.temporary.disable");
+			? EyeBundle.message("eye.widget.temporary.enable")
+			: EyeBundle.message("eye.widget.temporary.disable");
 	}
 
 	@Override
 	public @NotNull Icon getIcon() {
-		return TemporaryDisableEyeHelpSetting.isTemporaryDisabled() || EyeHelpSingleton.isIdle()
-				? EyeHelpIcons.EYE_OFF
-				: Optional.ofNullable(PluginSettings.getInstance())
-				.map(PluginSettings::getState)
-				.map(PluginSettings.PluginAppState::getEyeType)
-				.map(EyeType::getIcon)
-				.orElse(EyeHelpIcons.EYE_ON);
+		if (!isEnabledInSettings()) {
+			return EyeHelpIcons.EYE_DISABLED;
+		}
+
+		if (TemporaryDisableEyeHelpSetting.isTemporaryDisabled() || EyeHelpSingleton.isIdle()) {
+			return EyeHelpIcons.EYE_OFF;
+		}
+
+		return PluginSettings.getInstance().getState().getEyeType().getIcon();
+	}
+
+	private static boolean isEnabledInSettings() {
+		return PluginSettings.getInstance().getState().isEnable();
 	}
 }

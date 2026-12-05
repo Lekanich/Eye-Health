@@ -127,10 +127,8 @@ public class PluginSettingsPage implements SearchableConfigurable {
 		final boolean turnedOn = !state.isEnable() && enablePluginCheckBox.isSelected();
 		final boolean workTimeChanged = state.getDurationWorkBeforeBreak() != TimeUnit.MINUTES.toSeconds(workMinutes);
 
-		if (state.getEyeType() != iconComboBox.getSelectedItem()) {
-			// notify about widget icon change
-			EyeHelpStatusEvents.publishIconChange();
-		}
+		final boolean widgetChanged = state.getEyeType() != iconComboBox.getSelectedItem()
+			|| state.isEnable() != enablePluginCheckBox.isSelected();
 
 		state.setEyeType((EyeType) iconComboBox.getSelectedItem());
 
@@ -148,6 +146,11 @@ public class PluginSettingsPage implements SearchableConfigurable {
 		Object lunchTime = timeComboBox.getSelectedItem();
 		if (lunchTime instanceof LocalTime) {
 			state.setLunchTimeInMinutes(ExerciseTuple.toMinute((LocalTime) lunchTime));
+		}
+
+		if (widgetChanged) {
+			// state is saved already, so the widget shows the new icon
+			EyeHelpStatusEvents.publishIconChange();
 		}
 
 		if (turnedOn || workTimeChanged) {
