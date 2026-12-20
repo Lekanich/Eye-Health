@@ -21,7 +21,7 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 
-/token.txt
+token.txt
 
 # IntelliJ IDEA
 .gradle
@@ -29,9 +29,16 @@ hs_err_pid*
 .intellijPlatform
 .qodana
 build
+.kotlin
 
 #mac
 .DS_Store
 
-# ponytail audit report
+# Gradle daemon JVM properties (auto-generated, environment-specific)
+gradle/gradle-daemon-jvm.properties
+.env
+
+#mine
 ponytail.md
+ideas.md
+tips.txt
