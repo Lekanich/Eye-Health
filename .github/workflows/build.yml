@@ -1,143 +1,45 @@
-# GitHub Actions Workflow is created for testing and preparing the plugin release in the following steps:
-# - Validate Gradle Wrapper.
-# - Run 'test' and 'verifyPlugin' tasks.
-# - Run Qodana inspections.
-# - Run the 'buildPlugin' task and prepare artifact for further tests.
-# - Run the 'runPluginVerifier' task.
-# - Create a draft release.
-#
-# The workflow is triggered on push and pull_request events.
-#
-# GitHub Actions reference: https://help.github.com/en/actions
-#
-## JBIJPPTPL
-
+# Caller of the shared workflows in Lekanich/ci-helpers.
+# JaCoCo writes the coverage report in `./gradlew check`. The badge job reads it. See ci-helpers/intellij-plugin/README.md.
 name: Build
+
 on:
-  # Trigger the workflow on pushes to only the 'main' branch (this avoids duplicate checks being run e.g., for dependabot pull requests)
+  # Pushes to main only. This prevents duplicate checks, for example for Dependabot pull requests.
   push:
     branches: [ main ]
-  # Trigger the workflow on any pull request
   pull_request:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
 
-  # Prepare the environment and build the plugin
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    env:
-      CI: true
-    steps:
-
-      # Check out the current repository
-      - name: Fetch Sources
-        uses: actions/checkout@v7
-
-      # Set up the Java environment for the next steps
-      - name: Setup Java
-        uses: actions/setup-java@v6.3.0
-        with:
-          distribution: zulu
-          java-version: 21
-
-      # Setup Gradle
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
-
-      # Build plugin
-      - name: Build plugin
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew buildPlugin
-
-  # Run tests and upload a code coverage report
+  # Test and the coverage report
   test:
-    name: Test
-    needs: [ build ]
-    runs-on: ubuntu-latest
-    env:
-      CI: true
-    steps:
+    uses: Lekanich/ci-helpers/.github/workflows/intellij-plugin-build.yml@v1.1.0
+    with:
+      verify: false
+      coverage-report: build/reports/jacoco/test/jacocoTestReport.xml
+      upload-test-results: true
+      # Set to true (and give the secret below) to upload the report to Codecov.
+      codecov: false
+    # secrets:
+    #   codecov-token: ${{ secrets.CODECOV_TOKEN }}
 
-      # Check out the current repository
-      - name: Fetch Sources
-        uses: actions/checkout@v7
-
-      # Set up the Java environment for the next steps
-      - name: Setup Java
-        uses: actions/setup-java@v6.3.0
-        with:
-          distribution: zulu
-          java-version: 21
-
-      # Setup Gradle
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-read-only: true
-
-      # Run tests
-      - name: Run Tests
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew check --console=plain
-
-      # Collect Tests Result of failed tests
-      - name: Collect Tests Result
-        if: ${{ failure() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: tests-result
-          path: ${{ github.workspace }}/build/reports/tests
-
-  # Run plugin structure verification along with IntelliJ Plugin Verifier
+  # Plugin verification. It runs at the same time as the Test job.
   verify:
-    name: Verify plugin
-    needs: [ build ]
-    runs-on: ubuntu-latest
-    env:
-      CI: true
-    steps:
+    uses: Lekanich/ci-helpers/.github/workflows/intellij-plugin-build.yml@v1.1.0
+    with:
+      test: false
 
-      # Free GitHub Actions Environment Disk Space
-      - name: Maximize Build Space
-        uses: jlumbroso/free-disk-space@v2.0.0
-        with:
-          tool-cache: false
-          large-packages: false
-
-      # Check out the current repository
-      - name: Fetch Sources
-        uses: actions/checkout@v7
-
-      # Set up the Java environment for the next steps
-      - name: Setup Java
-        uses: actions/setup-java@v6.3.0
-        with:
-          distribution: zulu
-          java-version: 21
-
-      # Setup Gradle
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-read-only: true
-
-      # Run Verify Plugin task and IntelliJ Plugin Verifier tool
-      - name: Run Plugin Verification tasks
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew verifyPlugin
-
-      # Collect Plugin Verifier Result
-      - name: Collect Plugin Verifier Result
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: pluginVerifier-result
-          path: ${{ github.workspace }}/build/reports/pluginVerifier
+  # Update the badges and the coverage history. It waits for the Test job only.
+  update-badges:
+    name: Update README badges
+    needs: [ test ]
+    if: ${{ github.event_name != 'pull_request' }}
+    permissions:
+      contents: write
+    uses: Lekanich/ci-helpers/.github/workflows/intellij-plugin-update-badges.yml@v1.1.0

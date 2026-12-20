@@ -28,6 +28,7 @@ plugins {
 	alias(libs.plugins.intelliJPlatform)
 	alias(libs.plugins.changelog)
 	checkstyle
+	jacoco
 }
 
 group = properties("pluginGroup").get()
@@ -174,6 +175,28 @@ changelog {
 
 checkstyle {
 	toolVersion = "10.3.3"
+}
+
+// JaCoCo coverage. `check` writes build/reports/jacoco/test/jacocoTestReport.xml. The CI badge job reads this file.
+tasks.jacocoTestReport {
+	dependsOn(tasks.test)
+	// The IntelliJ Platform plugin instruments the classes, and the tests load these copies.
+	// JaCoCo matches the classes by their bytes, so the report must read the same copies.
+	classDirectories.setFrom(layout.buildDirectory.dir("instrumented/instrumentCode"))
+	reports {
+		xml.required = true
+		html.required = true
+	}
+}
+tasks.test {
+	// The IDE test classes come from the IDE class loader and have no code source location. JaCoCo skips them by default.
+	configure<JacocoTaskExtension> {
+		isIncludeNoLocationClasses = true
+		excludes = listOf("jdk.internal.*")
+	}
+}
+tasks.check {
+	dependsOn(tasks.jacocoTestReport)
 }
 
 tasks {
