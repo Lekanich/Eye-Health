@@ -10,4 +10,4 @@ jobs:
   cleanup:
     permissions:
       actions: write
-    uses: Lekanich/ci-helpers/.github/workflows/cleanup-workflow-runs.yml@v1.2.0
+    uses: Lekanich/ci-helpers/.github/workflows/cleanup-workflow-runs.yml@v1.2.1

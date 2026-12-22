@@ -19,7 +19,7 @@ jobs:
 
   # Test and the coverage report
   test:
-    uses: Lekanich/ci-helpers/.github/workflows/intellij-plugin-test.yml@v1.2.0
+    uses: Lekanich/ci-helpers/.github/workflows/intellij-plugin-test.yml@v1.2.1
     with:
       coverage-report: build/reports/jacoco/test/jacocoTestReport.xml
       upload-test-results: true
@@ -30,7 +30,7 @@ jobs:
 
   # Plugin verification. It runs at the same time as the Test job.
   verify:
-    uses: Lekanich/ci-helpers/.github/workflows/intellij-plugin-verify.yml@v1.2.0
+    uses: Lekanich/ci-helpers/.github/workflows/intellij-plugin-verify.yml@v1.2.1
 
   # Update the badges and the coverage history. It waits for the Test job only.
   update-badges:
@@ -39,4 +39,4 @@ jobs:
     if: ${{ github.event_name != 'pull_request' }}
     permissions:
       contents: write
-    uses: Lekanich/ci-helpers/.github/workflows/intellij-plugin-update-badges.yml@v1.2.0
+    uses: Lekanich/ci-helpers/.github/workflows/intellij-plugin-update-badges.yml@v1.2.1

@@ -3,7 +3,7 @@
 # To test another version, set CI_HELPERS_URL to a URL or a file:// path.
 set -euo pipefail
 
-CI_HELPERS_TAG="v1.2.0"
+CI_HELPERS_TAG="v1.2.1"
 url="${CI_HELPERS_URL:-https://raw.githubusercontent.com/Lekanich/ci-helpers/${CI_HELPERS_TAG}/intellij-plugin/scripts/release.sh}"
 
 script="$(mktemp)"
